@@ -1,0 +1,432 @@
+// Formation ORSYS ESC · Élaborer et suivre son plan de communication
+// Une activité = un objet. Les champs sont rendus par /js/fields.js ; `checks` alimente l'auto-contrôle.
+import { esc, composeSentence } from "/js/fields.js";
+
+const filled = (v) => v != null && String(v).trim() !== "";
+const n = (v) => Number(String(v ?? "").replace(/\s/g, "").replace(",", ".")) || 0;
+const euros = (v) => Math.round(v).toLocaleString("fr-FR") + " €";
+
+const DIAG = {
+  type: "sentence", id: "diag",
+  parts: ["Notre problème de communication, c'est que", { id: "public", placeholder: "tel public" },
+    { id: "verbe", options: ["pense que", "ignore que", "croit que", "ne voit pas que"], empty: "pense / ignore…" },
+    { id: "ceci", placeholder: "ceci" }, ", alors que", { id: "cela", placeholder: "cela" }, "."],
+};
+const POSI = {
+  type: "sentence", id: "posi", label: "La formule du positionnement",
+  parts: ["Pour", { id: "public", placeholder: "public" }, ",", { id: "marque", placeholder: "marque" }, "est", { id: "categorie", placeholder: "catégorie" },
+    "qui", { id: "benefice", placeholder: "bénéfice distinctif" }, ", parce que", { id: "preuve", placeholder: "preuve" }, "."],
+};
+const CRITERES = ["Affinité", "Couverture", "Répétition", "Coût par contact utile", "Crédibilité", "Contrôle du message", "Délai", "Mesurabilité"];
+const PESO = ["Paid · payé", "Earned · gagné", "Shared · partagé", "Owned · possédé"];
+const ALEAS = ["Crise interne", "Actualité externe", "Budget", "Concurrence", "Réglementation"];
+const CHECKLIST = [
+  "Valeurs de départ mesurées avant toute action",
+  "Un indicateur par objectif, avec une source et un responsable",
+  "Tableau de bord d'une page, mis à jour chaque mois",
+  "Suivi budgétaire : prévu, engagé, payé, écart, décision",
+  "Veille : médias, réseaux, avis, IA, réglementation",
+  "Réserve budgétaire, avec des règles de déblocage écrites à l'avance",
+  "Dispositif de crise : cellule, porte-parole, messages d'attente",
+  "Interne informé en même temps que l'externe, ou avant",
+  "Bilan : ce qui a marché, ce qui a échoué, pourquoi",
+  "Archives : diagnostic, plan, résultats, pour le cycle suivant",
+];
+const RACI_ROLES = ["Responsable communication", "Chargé de communication", "Commercial", "Direction", "Prestataire ou agence"];
+
+const diagText = (d) => composeSentence(DIAG, d && d.diag);
+
+function mendelow(rows) {
+  const q = { ff: [], fa: [], af: [], aa: [] };
+  for (const r of rows || []) {
+    if (!filled(r.public) || !r.pouvoir || !r.interet) continue;
+    const k = (r.pouvoir === "Fort" ? "f" : "a") + (r.interet === "Fort" ? "f" : "a");
+    q[k].push(r.public + (r.priorite === "1" ? " ★" : ""));
+  }
+  const cell = (k, t, s) => `<div class="cell"><b>${t}</b><div class="muted" style="font-size:12px">${s}</div>${q[k].map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
+  return `<div class="matrix"><div class="ylab">Pouvoir →</div>
+    ${cell("fa", "Satisfaire", "Pouvoir fort · intérêt faible")}${cell("ff", "Associer étroitement", "Pouvoir fort · intérêt fort")}
+    ${cell("aa", "Surveiller", "Pouvoir faible · intérêt faible")}${cell("af", "Informer, écouter", "Pouvoir faible · intérêt fort")}
+    <div class="xlab">Intérêt →</div></div><p class="muted" style="margin-top:6px">★ = priorité 1</p>`;
+}
+
+function house(o) {
+  const p = (o.piliers || []).slice(0, 3);
+  while (p.length < 3) p.push({});
+  return `<div class="house"><div class="roof"><b>Message central</b><div style="font-weight:700;margin-top:4px">${esc(o.toit) || "…"}</div></div>
+    <div class="pillars">${p.map((x, i) => `<div class="pillar ${filled(x.pilier) ? "" : "empty"}"><b>Pilier ${i + 1}</b><br>${esc(x.pilier) || "…"}<div class="muted" style="font-size:12px;margin-top:4px">Preuve : ${esc(x.preuve) || "à trouver"}</div></div>`).join("")}</div>
+    <div class="base">Fondations : chiffres vérifiables, témoignages, visites, garanties écrites</div></div>`;
+}
+
+export default {
+  id: "plan-com",
+  title: "Élaborer et suivre son plan de communication",
+  org: "ORSYS Formation · Réf. ESC",
+
+  cas: {
+    nom: "Maison Orvalle",
+    html: `<p><b>Cas fictif, chiffres illustratifs.</b> Maison Orvalle fabrique depuis 1978 du petit électroménager réparable (cafetières, bouilloires, robots de cuisine) dans son usine des Hauts-de-France. 180 salariés, 42 M€ de chiffre d'affaires, des produits vendus jusqu'ici par 120 distributeurs indépendants en France et en Belgique.</p>
+      <p><b>Le projet.</b> En mars 2027, Orvalle lance la gamme <i>Durable</i> : garantie 10 ans, pièces détachées disponibles 15 ans, et ouvre un atelier de réparation qui crée 25 postes. Pour la première fois, la marque vendra aussi en direct sur son site, ce qui inquiète les distributeurs.</p>
+      <p><b>Ce que l'on sait.</b> Notoriété assistée : 18 % dans la région, 6 % au niveau national. 18 % de la cible associe la marque à la fiabilité. 48 % des salariés ont entendu parler du projet. Avis clients : 4,4/5 sur 900 avis. Deux retombées dans la presse spécialisée l'an dernier. Site vieillissant, 1 200 abonnés sur LinkedIn, aucun autre réseau animé. Six commerciaux régionaux.</p>
+      <p><b>Le contexte.</b> Les jeunes actifs recherchent des produits durables et réparables, mais se méfient des promesses « vertes », désormais plus strictement encadrées. Face à Orvalle : de grandes marques internationales moins chères et une jeune marque en ligne très active sur les réseaux sociaux. Budget de communication envisagé : 410 000 €.</p>`,
+  },
+
+  quizzes: {
+    positionnement: [
+      { q: "Par quelle étape commence la construction d'un plan de communication ?", options: ["Choisir les moyens de communication", "Établir un diagnostic", "Fixer le budget", "Rédiger les messages"], answer: 1, explain: "Le diagnostic (existant, image, concurrence, contexte) précède les objectifs, les publics et le mix." },
+      { q: "Dans la méthode SMART, qu'exige le « M » de mesurable ?", options: ["Un budget chiffré", "Un indicateur et une valeur de départ", "Une échéance datée", "Un responsable nommé"], answer: 1, explain: "Sans valeur de départ, impossible de prouver un changement." },
+      { q: "« 400 inscriptions à la journée portes ouvertes » relève d'un objectif…", options: ["cognitif (faire savoir)", "affectif (faire aimer)", "conatif (faire agir)", "institutionnel"], answer: 2, explain: "Il s'agit de faire agir : s'inscrire, essayer, acheter, postuler." },
+      { q: "Un article obtenu dans la presse sans acheter d'espace appartient à la famille…", options: ["Paid", "Earned", "Shared", "Owned"], answer: 1, explain: "Earned : la parole des autres, crédible mais non contrôlée." },
+      { q: "Que faire d'un public au pouvoir fort mais à l'intérêt faible ?", options: ["L'associer étroitement", "Le satisfaire : informer de façon ciblée, éviter les surprises", "Le surveiller seulement", "L'ignorer"], answer: 1, explain: "Matrice pouvoir et intérêt : on le satisfait, sans le solliciter outre mesure." },
+      { q: "Quelle méthode de fixation du budget est la plus défendable devant une direction ?", options: ["Un pourcentage du chiffre d'affaires", "L'alignement sur la concurrence", "Le budget résiduel", "Objectif et tâches"], answer: 3, explain: "On chiffre les actions nécessaires pour atteindre les objectifs : c'est plus long, mais argumenté." },
+      { q: "Dans une matrice RACI, combien de « A » par action ?", options: ["Aucun, c'est facultatif", "Un seul", "Deux, pour sécuriser", "Autant que de contributeurs"], answer: 1, explain: "Une seule personne approuve et rend des comptes." },
+      { q: "Selon les principes de Barcelone, l'équivalent publicitaire (le prix supposé de l'espace obtenu)…", options: ["est la meilleure mesure des relations presse", "ne mesure aucun effet", "est obligatoire dans un bilan", "remplace les sondages"], answer: 1, explain: "On mesure des effets (outcomes), pas des volumes ou des prix d'espace." },
+      { q: "Le coût par contact utile corrige le coût pour mille (CPM) en tenant compte…", options: ["de la répétition", "de l'affinité avec la cible", "du délai de mise en œuvre", "du nombre de supports"], answer: 1, explain: "Seules comptent les personnes de la cible effectivement touchées." },
+      { q: "Dans une maison de messages, un pilier sans preuve est…", options: ["un message secondaire", "une promesse", "un argument émotionnel", "acceptable s'il est bien formulé"], answer: 1, explain: "Les fondations sont les preuves : chiffres vérifiables, témoignages, garanties." },
+      { q: "Dans un SWOT, les opportunités et les menaces décrivent…", options: ["l'environnement externe", "l'organisation elle-même", "le budget disponible", "les objectifs du plan"], answer: 0, explain: "Interne en haut (forces, faiblesses), externe en bas (opportunités, menaces)." },
+      { q: "Quel ordre de diffusion est recommandé pour une annonce importante ?", options: ["Grand public, presse, relais, interne", "Presse, grand public, interne, relais", "Interne, relais, presse, grand public", "Tous en même temps"], answer: 2, explain: "L'ordre de diffusion fait partie du message : les salariés ne doivent pas l'apprendre par la presse." },
+    ],
+  },
+
+  activities: [
+    {
+      id: "test-amont", type: "quiz", quiz: "positionnement", num: "Activité 0", module: "Introduction",
+      title: "Test de positionnement",
+      objectif: "Mesurer vos connaissances de départ sur la construction et le pilotage d'un plan de communication.",
+      consigne: "Répondez seul, sans chercher la bonne réponse. Le même test sera repris en fin de formation.",
+      livrable: "Votre score de départ, comparé à celui de la clôture.",
+      intro: "12 questions, environ 6 minutes.",
+      message: "Le même test vous sera proposé en fin de formation : vous verrez alors votre progression et les corrections.",
+    },
+
+    {
+      id: "ex1", num: "Exercice 1", module: "Module 1 · Les enjeux",
+      title: "Les fondamentaux de la communication",
+      objectif: "Échanger sur les fondamentaux de la communication, ses évolutions et ses acteurs, à partir de vos pratiques.",
+      consigne: "Pour votre organisation : quels types de plans existent, quels acteurs interviennent, quelles évolutions récentes ont changé votre façon de communiquer ?",
+      livrable: "Une carte collective des pratiques du groupe, réutilisée tout au long de la formation.",
+      caseHint: "Imaginez la situation d'Orvalle avant le projet : un seul plan annuel, peu formalisé, porté par la direction commerciale.",
+      fields: [
+        { type: "multi", id: "plans", label: "Quels types de plans existent chez vous ?", cols: true, other: true, wallTitle: "Types de plans présents dans le groupe",
+          options: ["Stratégique (3 ans)", "Annuel global", "Par public (interne, partenaires…)", "De campagne", "De projet ou de changement", "De crise, préparé à l'avance", "Aucun plan formalisé"] },
+        { type: "multi", id: "acteurs", label: "Quels acteurs interviennent dans votre communication ?", cols: true, other: true, wallTitle: "Acteurs cités",
+          options: ["Direction générale", "Service communication", "Agences (conseil, RP, digital, événement)", "Médias et journalistes", "Plateformes et réseaux sociaux", "Créateurs de contenu", "Relais internes (managers, ambassadeurs)", "Partenaires et distributeurs", "Régulateurs (DGCCRF, Arcom, ARPP, CNIL)", "Les publics eux-mêmes (avis, communautés)"] },
+        { type: "multi", id: "evolutions", label: "Les trois évolutions qui ont le plus changé votre façon de communiquer", max: 3, cols: true, other: true, wallTitle: "Évolutions marquantes",
+          options: ["Poids des plateformes et des algorithmes", "IA générative pour produire des contenus", "IA comme source d'information des publics", "Défiance envers les marques et les institutions", "Saturation de l'attention", "Montée de la vidéo courte", "Exigence de preuves (allégations, RSE)", "Travail hybride, salariés à distance", "Durcissement réglementaire (données, influence)"] },
+        { type: "textarea", id: "exemple", label: "Un exemple concret", hint: "Une situation où l'une de ces évolutions vous a obligé à faire autrement.", rows: 3 },
+      ],
+      checks: (d) => [
+        [(d.plans || []).length > 0 || filled(d.plans_autre), "Au moins un type de plan identifié"],
+        [(d.acteurs || []).length >= 3, "Au moins trois acteurs cités"],
+        [(d.evolutions || []).length >= 1, "Au moins une évolution choisie"],
+        [filled(d.exemple), "Un exemple concret pour nourrir l'échange"],
+      ],
+    },
+
+    {
+      id: "ex2", num: "Exercice 2", module: "Module 2 · Le diagnostic",
+      title: "Guide d'entretien et analyse SWOT",
+      objectif: "Construire un guide d'entretien et une analyse SWOT de communication.",
+      consigne: "En sous-groupes : un guide de 8 à 10 questions pour un public choisi, un SWOT de trois éléments par case, puis la phrase du problème de communication.",
+      livrable: "Un guide d'entretien prêt à l'emploi, un SWOT priorisé et une phrase de diagnostic.",
+      caseHint: "Interrogez par exemple les distributeurs indépendants, ou les jeunes actifs de la région.",
+      fields: [
+        { type: "section", title: "1. Le guide d'entretien", text: "Construction en entonnoir : cadrer, ouvrir large, resserrer, projeter, conclure. 8 à 10 questions au total." },
+        { type: "text", id: "public", label: "Public interrogé", placeholder: "Ex. distributeurs indépendants" },
+        { type: "list", id: "g_cadrer", count: 1, label: "Cadrer", hint: "Objectif de l'entretien, anonymat, durée.", placeholder: "Cet échange sert à…" },
+        { type: "list", id: "g_ouvrir", count: 2, label: "Ouvrir large", placeholder: "Racontez-moi votre dernier contact avec nous" },
+        { type: "list", id: "g_resserrer", count: 4, label: "Resserrer", hint: "Image, messages retenus, canaux utilisés.", placeholder: "Quelle question précise ?" },
+        { type: "list", id: "g_projeter", count: 2, label: "Projeter", placeholder: "Si la marque était une personne, qui serait-elle ?" },
+        { type: "list", id: "g_conclure", count: 1, label: "Conclure", placeholder: "Qu'aurais-je dû vous demander ?" },
+        { type: "section", title: "2. Le SWOT de communication", text: "Trois éléments par case, du plus important au moins important." },
+        { type: "swot", id: "swot", summaryLabel: "SWOT" },
+        { type: "section", title: "3. La phrase de diagnostic", text: "Elle nomme un public, ce qu'il pense ou ignore, et l'écart avec la réalité." },
+        { ...DIAG, summaryLabel: "Phrase de diagnostic" },
+      ],
+      checks: (d) => {
+        const qn = ["g_cadrer", "g_ouvrir", "g_resserrer", "g_projeter", "g_conclure"].reduce((s, k) => s + (d[k] || []).filter(filled).length, 0);
+        const sw = d.swot || {};
+        const full = ["s", "w", "o", "t"].filter((k) => (sw[k] || []).filter(filled).length >= 3).length;
+        const g = d.diag || {};
+        return [
+          [filled(d.public), "Un public interrogé est nommé"],
+          [qn >= 8 && qn <= 10, `Guide : ${qn} question${qn > 1 ? "s" : ""} (8 à 10 attendues)`],
+          [full === 4, `SWOT : ${full}/4 cases complètes à trois éléments`],
+          [filled(g.public) && filled(g.ceci) && filled(g.cela), "La phrase de diagnostic nomme un public, une perception et un écart"],
+        ];
+      },
+    },
+
+    {
+      id: "ec3", num: "Étude de cas 3", module: "Module 3 · Les objectifs",
+      title: "Objectifs et messages associés",
+      objectif: "Définir des objectifs de communication et les messages associés.",
+      consigne: "Deux objectifs SMART pour deux publics différents, puis une maison de messages : message central, trois piliers, une preuve par pilier.",
+      livrable: "Deux objectifs SMART et une maison de messages relue par un autre groupe.",
+      caseHint: "Données de départ utiles : 18 % associent la marque à la fiabilité, 48 % des salariés connaissent le projet.",
+      fields: [
+        { type: "recall", title: "Votre diagnostic (exercice 2)", render: (dos) => {
+          const t = diagText(dos.ex2);
+          const f = (dos.ex2?.swot?.s || []).filter(filled);
+          return (t ? `<p><b>${esc(t)}</b></p>` : "") + (f.length ? `<div class="k">Vos forces, sources de preuves</div><ul>${f.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+        } },
+        { type: "group", id: "objs", repeat: 2, itemTitle: "Objectif", fields: [
+          { type: "text", id: "public", label: "Public visé" },
+          { type: "choice", id: "niveau", label: "Niveau", options: ["Cognitif · faire savoir", "Affectif · faire aimer", "Conatif · faire agir"], noTally: true },
+          { type: "text", id: "indicateur", label: "Indicateur", placeholder: "Ex. part de la cible qui associe la marque à la fiabilité" },
+          { type: "text", id: "depart", label: "Valeur de départ", placeholder: "Ex. 18 %" },
+          { type: "text", id: "cible", label: "Valeur cible", placeholder: "Ex. 35 %" },
+          { type: "date", id: "echeance", label: "Échéance" },
+          { type: "textarea", id: "formulation", label: "Formulation complète", rows: 2, placeholder: "Faire passer de 18 % à 35 %, d'ici fin 2027, la part des…" },
+          { type: "multi", id: "smart", label: "Grille SMART : cochez ce qui est vrai", options: ["Spécifique : un public, un effet", "Mesurable : un indicateur et une valeur de départ", "Atteignable avec les moyens réels", "Réaliste au regard des enjeux", "Temporel : une échéance datée"] },
+        ] },
+        { type: "section", title: "La maison de messages", text: "Un pilier sans preuve est une promesse." },
+        { type: "text", id: "toit", label: "Le toit · message central", hint: "Une phrase que chaque porte-parole peut redire avec ses mots." },
+        { type: "rows", id: "piliers", min: 3, max: 3, rowLabel: "Pilier", gridCols: 2, columns: [{ id: "pilier", label: "Argument" }, { id: "preuve", label: "Preuve" }] },
+        { type: "live", id: "maison", print: true, summaryLabel: "Maison de messages", render: (o) => house(o) },
+      ],
+      checks: (d) => {
+        const o = d.objs || [];
+        const res = o.map((x, i) => [x && filled(x.public) && filled(x.indicateur) && filled(x.depart) && filled(x.echeance), `Objectif ${i + 1} : public, indicateur, valeur de départ et échéance`]);
+        const pubs = o.map((x) => (x?.public || "").trim().toLowerCase()).filter(Boolean);
+        res.push([pubs.length === 2 && pubs[0] !== pubs[1], "Deux publics différents"]);
+        res.push([filled(d.toit), "Un message central"]);
+        const p = (d.piliers || []).filter((x) => filled(x.pilier));
+        res.push([p.length === 3 && p.every((x) => filled(x.preuve)), "Trois piliers, chacun avec sa preuve"]);
+        return res;
+      },
+    },
+
+    {
+      id: "ec4", num: "Étude de cas 4", module: "Module 4 · Les publics",
+      title: "Du diagnostic à la stratégie",
+      objectif: "À partir d'un contexte donné, réaliser un diagnostic de communication et formuler une stratégie.",
+      consigne: "En sous-groupes : phrase de diagnostic, cartographie et priorisation des publics, positionnement, matrice de messages pour trois publics.",
+      livrable: "Une stratégie d'une page, présentée au groupe en format court.",
+      alwaysCase: true, caseOpen: true,
+      caseHint: "Si vous travaillez sur votre organisation, gardez ce cas sous la main pour vous entraîner, ou fermez-le.",
+      fields: [
+        { ...DIAG, label: "Phrase de diagnostic", hint: "Reprise de l'exercice 2 si vous l'avez faite : ajustez-la.", default: (dos) => dos.ex2?.diag, summaryLabel: "Diagnostic" },
+        { type: "rows", id: "publics", label: "Cartographie et priorisation des publics", hint: "Internes et externes. Priorité 1 : ceux sans qui l'objectif échoue.", min: 3, max: 8, rowLabel: "Public", gridCols: 5, addLabel: "Ajouter un public",
+          columns: [{ id: "public", label: "Public" }, { id: "type", label: "Interne / externe", type: "select", options: ["Interne", "Externe"] },
+            { id: "pouvoir", label: "Pouvoir", type: "select", options: ["Fort", "Faible"] }, { id: "interet", label: "Intérêt", type: "select", options: ["Fort", "Faible"] },
+            { id: "priorite", label: "Priorité", type: "select", options: ["1", "2", "Hors plan"] }] },
+        { type: "live", id: "matrice", print: true, summaryLabel: "Matrice pouvoir et intérêt", render: (o) => mendelow(o.publics) },
+        { ...POSI, summaryLabel: "Positionnement" },
+        { type: "rows", id: "messages", label: "Matrice de messages", hint: "Pour vos trois publics prioritaires.", min: 3, max: 3, rowLabel: "Public", gridCols: 2,
+          columns: [{ id: "public", label: "Public" }, { id: "canal", label: "Premier canal" }, { id: "retenir", label: "Ce qu'il doit retenir", type: "textarea", wide: true }, { id: "preuve", label: "Preuve", wide: true }] },
+        { type: "textarea", id: "pitch", label: "La stratégie en trois phrases", hint: "Pour la présentation courte au groupe, chronométrée.", rows: 3 },
+      ],
+      checks: (d) => {
+        const g = d.diag || {};
+        const pubs = (d.publics || []).filter((r) => filled(r.public));
+        const m = (d.messages || []).filter((r) => filled(r.public));
+        const po = d.posi || {};
+        return [
+          [filled(g.public) && filled(g.ceci) && filled(g.cela), "Diagnostic complet"],
+          [pubs.length >= 3 && pubs.every((r) => r.priorite), "Au moins trois publics, tous priorisés"],
+          [pubs.some((r) => r.type === "Interne") && pubs.some((r) => r.type === "Externe"), "Des publics internes et externes"],
+          [["public", "marque", "categorie", "benefice", "preuve"].every((k) => filled(po[k])), "Positionnement complet, preuve comprise"],
+          [m.length === 3 && m.every((r) => filled(r.preuve) && filled(r.canal)), "Trois messages, chacun avec une preuve et un canal"],
+        ];
+      },
+    },
+
+    {
+      id: "ec5", num: "Étude de cas 5", module: "Module 5 · Le mix",
+      title: "Critères et stratégie de mix",
+      objectif: "Choisir les critères et mettre en place la stratégie de mix-communication.",
+      consigne: "Pour deux publics prioritaires : pondérez les critères, listez quatre à six moyens possibles, retenez-en trois par public et ordonnez-les selon les quatre principes.",
+      livrable: "Un mix argumenté par public, avec l'ordre de diffusion et les synergies prévues.",
+      fields: [
+        { type: "recall", title: "Vos publics prioritaires (étude de cas 4)", render: (dos) => {
+          const p = (dos.ec4?.publics || []).filter((r) => filled(r.public) && r.priorite === "1");
+          return p.length ? `<ul>${p.map((r) => `<li>${esc(r.public)}</li>`).join("")}</ul>` : "";
+        } },
+        { type: "grid", id: "poids", label: "Pondération des critères", hint: "0 : indifférent · 3 : décisif pour votre plan.", corner: "Critère", rows: CRITERES, cols: ["Poids"], cell: { type: "select", options: ["0", "1", "2", "3"], empty: "·" } },
+        { type: "group", id: "mix", repeat: 2, itemTitle: (i, dos) => {
+          const p = (dos.ec4?.publics || []).filter((r) => filled(r.public) && r.priorite === "1")[i];
+          return `Public prioritaire ${i + 1}${p ? " · " + p.public : ""}`;
+        }, fields: [
+          { type: "text", id: "public", label: "Public" },
+          { type: "rows", id: "moyens", min: 4, max: 6, rowLabel: "Moyen", gridCols: 3, addLabel: "Ajouter un moyen",
+            columns: [{ id: "moyen", label: "Moyen", placeholder: "Ex. rencontres régionales" }, { id: "famille", label: "Famille PESO", type: "select", options: PESO },
+              { id: "retenu", label: "Retenu ?", type: "select", options: ["Oui", "Non"] }, { id: "ordre", label: "Ordre de diffusion", type: "select", options: ["1", "2", "3"] },
+              { id: "critere", label: "Critère décisif", type: "select", options: CRITERES }] },
+          { type: "textarea", id: "synergies", label: "Synergies prévues", rows: 2, placeholder: "Ex. l'article obtenu est relayé par les salariés et archivé sur le site" },
+        ] },
+      ],
+      checks: (d) => {
+        const res = [[Object.values(d.poids || {}).filter((x) => filled(x?.Poids)).length === CRITERES.length, "Les huit critères sont pondérés"]];
+        (d.mix || []).forEach((m, i) => {
+          const all = (m?.moyens || []).filter((r) => filled(r.moyen));
+          const ret = all.filter((r) => r.retenu === "Oui");
+          res.push([filled(m?.public), `Public ${i + 1} nommé`]);
+          res.push([all.length >= 4, `Public ${i + 1} : ${all.length} moyens envisagés (4 à 6)`]);
+          res.push([ret.length === 3, `Public ${i + 1} : ${ret.length} moyen${ret.length > 1 ? "s" : ""} retenu${ret.length > 1 ? "s" : ""} (3 attendus)`]);
+          res.push([ret.length > 0 && ret.every((r) => r.ordre && r.critere), `Public ${i + 1} : chaque moyen retenu a un ordre et un critère`]);
+          res.push([new Set(ret.map((r) => r.famille).filter(Boolean)).size >= 2, `Public ${i + 1} : au moins deux familles PESO combinées`]);
+        });
+        return res;
+      },
+    },
+
+    {
+      id: "ex6", num: "Exercice 6", module: "Module 6 · La présentation",
+      title: "Arbitrer et négocier",
+      objectif: "Arbitrer entre les outils de communication et identifier les arguments clés pour négocier le budget.",
+      consigne: "Le budget de votre plan est réduit de 30 %. Choisissez ce que vous gardez, reportez ou supprimez, puis préparez trois arguments pour défendre votre arbitrage.",
+      livrable: "Un arbitrage argumenté et une simulation de négociation en binôme.",
+      caseHint: "Budget initial envisagé : 410 000 €, soit 287 000 € après la coupe.",
+      fields: [
+        { type: "rows", id: "lignes", label: "Vos actions et leur budget", hint: "Reprises de vos moyens retenus à l'étude de cas 5 : indiquez un montant pour chacune.", min: 3, max: 12, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
+          default: (dos) => {
+            const seen = new Set();
+            return (dos.ec5?.mix || []).flatMap((m) => (m?.moyens || []).filter((r) => r.retenu === "Oui" && filled(r.moyen)))
+              .filter((r) => !seen.has(r.moyen.toLowerCase()) && seen.add(r.moyen.toLowerCase())).map((r) => ({ action: r.moyen }));
+          },
+          columns: [{ id: "action", label: "Action" }, { id: "montant", label: "Budget initial (€)", type: "number", min: 0 }, { id: "decision", label: "Décision", type: "select", options: ["Garder", "Réduire de moitié", "Reporter", "Supprimer"] }] },
+        { type: "live", id: "bilan", print: true, summaryLabel: "Arbitrage", render: (o) => {
+          const L = (o.lignes || []).filter((r) => filled(r.action));
+          const total = L.reduce((s, r) => s + n(r.montant), 0);
+          const kept = L.reduce((s, r) => s + (r.decision === "Garder" ? n(r.montant) : r.decision === "Réduire de moitié" ? n(r.montant) / 2 : 0), 0);
+          const rep = L.filter((r) => r.decision === "Reporter").reduce((s, r) => s + n(r.montant), 0);
+          const target = total * 0.7, ok = total > 0 && kept <= target + 0.5;
+          return `<div class="stat"><div class="s light"><b>${euros(total)}</b>Budget initial</div><div class="s light"><b>${euros(target)}</b>Plafond après −30 %</div>
+            <div class="s" style="${!total || ok ? "" : "background:#7A2E22"}"><b>${euros(kept)}</b>${!total ? "Gardé" : ok ? "Gardé : dans le plafond" : "Gardé : au-dessus du plafond"}</div><div class="s light"><b>${euros(rep)}</b>Reporté</div></div>`;
+        } },
+        { type: "group", id: "args", repeat: 3, itemTitle: "Argument", fields: [
+          { type: "textarea", id: "texte", label: "Votre argument", rows: 2 },
+          { type: "choice", id: "appui", label: "Sur quoi repose-t-il ?", options: ["Un objectif du plan", "Un risque, le coût de l'inaction", "Une préférence pour un outil"] },
+        ] },
+        { type: "section", title: "Simulation en binôme", text: "L'un joue la direction financière, l'autre défend le plan. Notez les objections reçues et vos réponses." },
+        { type: "choice", id: "role", label: "Votre rôle", options: ["Je défends le plan", "Je joue la direction financière"] },
+        { type: "rows", id: "echanges", min: 1, max: 5, rowLabel: "Échange", gridCols: 1, addLabel: "Ajouter un échange",
+          columns: [{ id: "objection", label: "Objection", placeholder: "Ex. La communication, ça ne se mesure pas." }, { id: "reponse", label: "Réponse", type: "textarea" }] },
+      ],
+      checks: (d) => {
+        const L = (d.lignes || []).filter((r) => filled(r.action));
+        const total = L.reduce((s, r) => s + n(r.montant), 0);
+        const kept = L.reduce((s, r) => s + (r.decision === "Garder" ? n(r.montant) : r.decision === "Réduire de moitié" ? n(r.montant) / 2 : 0), 0);
+        const A = (d.args || []).filter((a) => filled(a?.texte));
+        return [
+          [total > 0 && L.every((r) => n(r.montant) > 0), "Chaque action a un budget"],
+          [L.length > 0 && L.every((r) => r.decision), "Une décision pour chaque action"],
+          [total > 0 && kept <= total * 0.7 + 0.5, "Le budget gardé respecte la coupe de 30 %"],
+          [A.length === 3, "Trois arguments rédigés"],
+          [A.length > 0 && A.every((a) => a.appui && a.appui !== "Une préférence pour un outil"), "Les arguments reposent sur des objectifs ou des risques, pas sur des préférences d'outils"],
+        ];
+      },
+    },
+
+    {
+      id: "ec7", num: "Étude de cas 7", module: "Module 7 · La planification",
+      title: "Indicateurs, calendrier et ressources",
+      objectif: "Construire des indicateurs de performance et un calendrier d'actions, chiffrer les ressources.",
+      consigne: "Pour trois actions de votre plan : fiche action, rétroplanning jusqu'à la date clé, matrice RACI, budget par poste et un ratio coût et efficacité.",
+      livrable: "Un mini-plan opérationnel chiffré, prêt à être intégré au document final.",
+      caseHint: "Date clé du lancement : mars 2027.",
+      fields: [
+        { type: "recall", title: "Vos actions gardées (exercice 6)", render: (dos) => {
+          const L = (dos.ex6?.lignes || []).filter((r) => filled(r.action) && (r.decision === "Garder" || r.decision === "Réduire de moitié"));
+          return L.length ? `<ul>${L.map((r) => `<li>${esc(r.action)}${r.montant ? " · " + euros(n(r.montant) * (r.decision === "Garder" ? 1 : 0.5)) : ""}</li>`).join("")}</ul>` : "";
+        } },
+        { type: "group", id: "actions", repeat: 3, itemTitle: "Action", fields: [
+          { type: "text", id: "titre", label: "Intitulé de l'action" },
+          { type: "text", id: "objectif", label: "Objectif et public" },
+          { type: "text", id: "message", label: "Message" },
+          { type: "textarea", id: "description", label: "Description", rows: 2 },
+          { type: "date", id: "date", label: "Date clé" },
+          { type: "rows", id: "jalons", label: "Rétroplanning", hint: "De la date clé vers aujourd'hui. Prévoyez 20 % de marge sur les tâches critiques.", min: 3, max: 6, rowLabel: "Jalon", gridCols: 3, addLabel: "Ajouter un jalon",
+            columns: [{ id: "tache", label: "Tâche ou validation" }, { id: "date", label: "Date", type: "date" }, { id: "proprio", label: "Propriétaire" }] },
+          { type: "grid", id: "raci", label: "Matrice RACI", hint: "R réalise · A approuve et rend des comptes · C est consulté · I est informé.", corner: "Acteur", rows: RACI_ROLES, cols: ["Rôle"], cell: { type: "select", options: ["R", "A", "C", "I"], empty: "·" } },
+          { type: "grid", id: "budget", label: "Budget par poste (€)", corner: "Poste", rows: ["Conception", "Production", "Diffusion", "Mesure"], cols: ["Montant"], cell: { type: "number", min: 0 } },
+          { type: "text", id: "indicateur", label: "Indicateur de performance", placeholder: "Ex. contacts transmis aux commerciaux sous 48 h" },
+          { type: "choice", id: "ratio", label: "Ratio coût et efficacité", options: ["Coût pour mille (CPM)", "Coût par contact utile", "Coût par participant", "Coût par contact qualifié", "Coût par retombée pertinente"] },
+          { type: "text", id: "ratioVal", label: "Valeur visée du ratio", placeholder: "Ex. 95 € par participant" },
+        ] },
+        { type: "live", id: "total", print: true, summaryLabel: "Budget total des trois actions", render: (o) => {
+          const tot = (o.actions || []).reduce((s, a) => s + Object.values(a?.budget || {}).reduce((t, x) => t + n(x?.Montant), 0), 0);
+          const mes = (o.actions || []).reduce((s, a) => s + n(a?.budget?.Mesure?.Montant), 0);
+          return `<div class="stat"><div class="s"><b>${euros(tot)}</b>Budget des trois actions</div><div class="s light"><b>${tot ? Math.round((mes / tot) * 100) : 0} %</b>Part consacrée à la mesure</div></div>`;
+        } },
+      ],
+      checks: (d) => {
+        const res = [];
+        (d.actions || []).forEach((a, i) => {
+          if (!a) return;
+          const roles = Object.values(a.raci || {}).map((x) => x?.["Rôle"]);
+          const nA = roles.filter((r) => r === "A").length;
+          const J = (a.jalons || []).filter((j) => filled(j.tache));
+          res.push([filled(a.titre) && filled(a.date), `Action ${i + 1} : intitulé et date clé`]);
+          res.push([nA === 1 && roles.includes("R"), `Action ${i + 1} : un seul A${nA > 1 ? ` (${nA} actuellement)` : ""} et au moins un R`]);
+          res.push([J.length >= 3 && J.every((j) => j.date && j.proprio), `Action ${i + 1} : trois jalons datés, chacun avec un propriétaire`]);
+          res.push([n(a.budget?.Mesure?.Montant) > 0, `Action ${i + 1} : un poste de mesure au budget`]);
+          res.push([filled(a.indicateur) && a.ratio, `Action ${i + 1} : un indicateur et un ratio`]);
+        });
+        return res;
+      },
+    },
+
+    {
+      id: "ex8", num: "Exercice 8", module: "Module 8 · Le suivi",
+      title: "Ma check-list de suivi",
+      objectif: "S'approprier la check-list des actions de suivi et l'adapter à votre plan.",
+      consigne: "Cochez ce qui existe déjà, choisissez les trois actions de suivi prioritaires et préparez un scénario de repli pour l'action la plus critique.",
+      livrable: "Votre check-list personnalisée et un scénario d'aléa prêt à l'emploi.",
+      fields: [
+        { type: "checklist", id: "existe", label: "Ce qui existe déjà chez vous", items: CHECKLIST, wallTitle: "Déjà en place dans le groupe" },
+        { type: "pick", id: "priorites", label: "Vos trois actions de suivi prioritaires", hint: "Parmi ce qui n'existe pas encore.", max: 3, dynamic: true, wallTitle: "Priorités choisies par le groupe",
+          options: (dos, o) => CHECKLIST.filter((x) => !(o.existe || []).includes(x)), emptyText: "Tout est déjà en place : bravo." },
+        { type: "live", id: "liste", print: true, summaryLabel: "Check-list complète", render: (o) => `<table class="gridtable"><tr><th>Action de suivi</th><th>Statut</th></tr>${CHECKLIST.map((x) => {
+          const st = (o.existe || []).includes(x) ? "✓ En place" : (o.priorites || []).includes(x) ? "★ Prioritaire" : "À prévoir";
+          return `<tr><td>${esc(x)}</td><td><b>${st}</b></td></tr>`; }).join("")}</table>` },
+        { type: "section", title: "Scénario de repli", text: "Pour l'action la plus critique de votre plan." },
+        { type: "text", id: "action", label: "Action la plus critique", default: (dos) => dos.ec7?.actions?.[0]?.titre },
+        { type: "choice", id: "alea", label: "Famille d'aléa", options: ALEAS, cols: true },
+        { type: "text", id: "signal", label: "Signal déclencheur", placeholder: "Ex. coupe budgétaire annoncée en comité de direction" },
+        { type: "textarea", id: "reponse", label: "Réponse prévue", rows: 3 },
+        { type: "text", id: "decideur", label: "Qui décide ?" },
+        { type: "textarea", id: "attente", label: "Message d'attente", rows: 2, placeholder: "Ce que l'on dit tant que l'on ne sait pas tout" },
+      ],
+      checks: (d) => [
+        [(d.priorites || []).length === 3 || CHECKLIST.length - (d.existe || []).length < 3, "Trois priorités choisies"],
+        [filled(d.action) && d.alea, "Une action critique et une famille d'aléa"],
+        [filled(d.signal) && filled(d.reponse), "Un signal déclencheur et une réponse"],
+        [filled(d.decideur), "Un décideur nommé"],
+        [filled(d.attente), "Un message d'attente prêt"],
+      ],
+    },
+
+    {
+      id: "plan90", num: "Plan d'action", module: "Clôture",
+      title: "Mes 90 prochains jours",
+      objectif: "Transformer la formation en actions datées dans votre organisation.",
+      consigne: "Pour chacune des trois phases, deux à quatre actions concrètes, datées, avec la personne qui vous accompagne.",
+      livrable: "Votre plan d'action sur trois mois, intégré à votre dossier.",
+      fields: [
+        { type: "group", id: "phases", repeat: 3, itemTitle: (i) => ["1. Diagnostiquer · semaines 1 à 4", "2. Construire · semaines 5 à 8", "3. Lancer et mesurer · semaines 9 à 13"][i], fields: [
+          { type: "rows", id: "actions", min: 2, max: 4, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
+            columns: [{ id: "action", label: "Action", placeholder: "Ex. cinq entretiens avec des distributeurs" }, { id: "date", label: "Date", type: "date" }, { id: "avec", label: "Avec qui" }] },
+        ] },
+        { type: "text", id: "lundi", label: "Mon premier pas, dès lundi" },
+        { type: "text", id: "allie", label: "La personne que j'embarque en premier" },
+      ],
+      checks: (d) => [
+        ...(d.phases || []).map((p, i) => [(p?.actions || []).filter((a) => filled(a.action) && a.date).length >= 2, `Phase ${i + 1} : au moins deux actions datées`]),
+        [filled(d.lundi), "Un premier pas pour lundi"],
+      ],
+    },
+
+    {
+      id: "test-aval", type: "quiz", quiz: "positionnement", compareWith: "test-amont", correction: true, num: "Clôture", module: "Clôture",
+      title: "Test de fin de formation",
+      objectif: "Mesurer votre progression et évaluer la formation.",
+      consigne: "Reprenez le test du début, puis complétez le questionnaire d'évaluation ORSYS.",
+      livrable: "Votre progression entre le début et la fin, et votre avis sur la formation.",
+      intro: "Les mêmes 12 questions qu'au début.",
+      message: "Pensez à compléter le questionnaire d'évaluation ORSYS. Votre plan complet se télécharge depuis « Mon plan de communication ».",
+      link: { label: "Questionnaire d'évaluation ORSYS", url: "" },
+    },
+  ],
+};

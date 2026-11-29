@@ -1,0 +1,4 @@
+/anim/:f        /anim.html  200
+/:f/dossier     /app.html   200
+/:f/:a          /app.html   200
+/:f             /app.html   200
