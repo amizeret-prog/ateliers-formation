@@ -72,7 +72,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(199,171,90,.
 
 .rows .row { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; margin-bottom: 10px; background: #FCFCFD; position: relative; }
 .rows .row .grid { display: grid; gap: 10px; }
-@media (min-width: 720px) { .rows .row .grid { grid-template-columns: repeat(var(--cols, 2), 1fr); } .rows .row .grid .wide { grid-column: 1 / -1; } }
+@media (min-width: 720px) { .rows .row .grid { grid-template-columns: var(--tpl, repeat(var(--cols, 2), 1fr)); } .rows .row .grid .wide { grid-column: 1 / -1; } }
 .rows .row label { display: block; font-size: 13px; font-weight: 700; color: var(--text-soft); margin-bottom: 3px; }
 .rows .del { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 20px; color: var(--text-soft); cursor: pointer; }
 .rows .row .rn { font: 700 13px var(--display); color: var(--gold-text); margin-bottom: 8px; }

@@ -10,7 +10,7 @@ let cfg;
 try {
   cfg = (await import(`/formations/${F}.js`)).default;
 } catch (e) {
-  root.replaceChildren(h("main", {}, h("div", { class: "wrap" }, h("div", { class: "card" }, h("h2", {}, "Formation introuvable"), h("p", {}, "Vérifiez l'adresse ou scannez à nouveau le QR code.")))));
+  root.replaceChildren(h("main", {}, h("div", { class: "wrap" }, h("div", { class: "card" }, h("h2", {}, "Formation introuvable"), h("p", {}, "Vérifiez l'adresse ou cliquez à nouveau sur le lien donné par le formateur.")))));
   throw e;
 }
 document.title = cfg.title;
@@ -61,7 +61,7 @@ function viewLogin() {
   const form = h("form", { class: "card" },
     h("h2", {}, "Bienvenue"),
     h("p", {}, "Vos réponses sont enregistrées au fil de l'eau. Elles composent, activité après activité, votre propre plan de communication, téléchargeable à la fin."),
-    h("div", { class: "field" }, h("label", {}, "Code de session"), h("p", { class: "hint" }, "Il est affiché à l'écran par le formateur."), s),
+    h("div", { class: "field" }, h("label", {}, "Code de session"), h("p", { class: "hint" }, "Le formateur le donne dans le chat de la visio."), s),
     h("div", { class: "field" }, h("label", {}, "Votre pseudo"), h("p", { class: "hint" }, "Gardez le même sur tous vos appareils pour retrouver vos réponses."), p),
     h("div", { class: "field" }, h("div", { class: "label" }, "Vous travaillez sur"), h("div", { class: "opts" },
       casRadio("org", "Ma propre organisation"),

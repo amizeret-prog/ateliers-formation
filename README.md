@@ -1,15 +1,15 @@
 # Ateliers de formation
 
-Activités en ligne pour les formations d'Aurélien Mizeret : les participants scannent un QR code, travaillent sur smartphone ou ordinateur, et le formateur projette les réponses en direct.
+Activités en ligne pour les formations d'Aurélien Mizeret : les participants cliquent sur le lien donné dans le chat (ou scannent un QR code), travaillent sur ordinateur ou smartphone, et le formateur partage les réponses en direct à l’écran.
 
 ## Adresses
 
 | Page | Adresse |
 | --- | --- |
 | Activités d'une formation | `/plan-com` |
-| Une activité (cible des QR codes) | `/plan-com/ex2` |
+| Une activité (lien à donner dans le chat) | `/plan-com/ex2` |
 | Dossier du participant (PDF) | `/plan-com/dossier` |
-| Vue formateur à projeter | `/anim/plan-com` |
+| Vue formateur à partager à l’écran | `/anim/plan-com` |
 
 ## Fonctionnement
 

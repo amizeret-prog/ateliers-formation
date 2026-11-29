@@ -186,7 +186,7 @@ export function renderField(spec, obj, ctx) {
     const paint = () => {
       box.replaceChildren();
       arr.forEach((row, i) => {
-        const grid = h("div", { class: "grid", style: `--cols:${spec.gridCols || Math.min(spec.columns.length, 3)}` });
+        const grid = h("div", { class: "grid", style: `--cols:${spec.gridCols || Math.min(spec.columns.length, 3)}${spec.gridTemplate ? ";--tpl:" + spec.gridTemplate : ""}` });
         for (const col of spec.columns) {
           grid.append(h("div", { class: col.wide ? "wide" : "" }, h("label", {}, col.label), control(col, row, ctx)));
         }

@@ -21,7 +21,7 @@ const style = h("style", {}, `
   .bars .b em { font-style:normal; font-weight:700; color:var(--ink); text-align:right; }
   .overview td, .overview th { text-align:center; } .overview td:first-child, .overview th:first-child { text-align:left; }
   .qrlay { position:fixed; inset:0; background:#fff; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; padding:20px; }
-  .qrlay svg { width:min(62vh, 80vw); height:auto; }
+  .qrlay svg { width:min(42vh, 60vw); height:auto; }
   .qrlay .code { font:800 min(9vw,72px)/1 var(--display); color:var(--ink); letter-spacing:.04em; }
   .clock { font:800 26px/1 var(--display); color:var(--gold); min-width:84px; }
   .clock.alarm { color:#E06C5A; }
@@ -39,7 +39,7 @@ function setup(msg) {
   const k = h("input", { type: "password", placeholder: "Clé formateur", value: conf.k || "" });
   const form = h("form", { class: "card" },
     h("h2", {}, "Ouvrir une session"),
-    h("p", {}, "Choisissez un code court et projetez-le : les participants le saisissent une fois, puis toutes les activités s'y rattachent. Un nouveau code par groupe."),
+    h("p", {}, "Choisissez un code court et donnez-le dans le chat de la visio : les participants le saisissent une fois, puis toutes les activités s'y rattachent. Un nouveau code par session."),
     msg ? h("p", { class: "notice" }, msg) : null,
     h("div", { class: "field" }, h("label", {}, "Code de session"), s),
     h("div", { class: "field" }, h("label", {}, "Clé formateur"), k),
@@ -65,7 +65,8 @@ function toolbar() {
   const timerBtn = (m) => h("button", { class: "btn small", onclick: () => { timerEnd = Date.now() + m * 60000; tick(); } }, `${m} min`);
   return h("div", { class: "tools" },
     h("span", { class: "chip gold", style: "font-size:16px" }, "Session " + conf.s.toUpperCase()), sel,
-    h("button", { class: "btn small", onclick: showQR }, "QR code"),
+    h("button", { class: "btn small", onclick: copyLink }, "Copier pour le chat"),
+    h("button", { class: "btn small", onclick: showQR }, "Partager l'écran du lien"),
     h("button", { class: "btn small ink", style: "border:1px solid var(--line-ink)", onclick: (e) => { hideNames = !hideNames; document.body.classList.toggle("blur", hideNames); e.target.textContent = hideNames ? "Afficher les noms" : "Masquer les noms"; } }, "Masquer les noms"),
     timerBtn(5), timerBtn(10), timerBtn(20), h("button", { class: "btn small ink", onclick: () => { timerEnd = null; tick(); } }, "Stop"), clock,
     h("button", { class: "link-btn", style: "color:var(--on-ink-soft)", onclick: () => { conf = {}; saveConf(); setup(); } }, "Changer de session"),
@@ -80,15 +81,27 @@ function tick() {
 }
 setInterval(tick, 1000);
 
-function showQR() {
+function shareText() {
   const act = cfg.activities.find((a) => a.id === current);
   const url = `${location.origin}/${F}${act ? "/" + act.id : ""}`;
+  return { act, url, text: `${act ? act.num + " · " + act.title : cfg.title} : ${url} (code de session : ${conf.s.toUpperCase()})` };
+}
+async function copyLink(e) {
+  const { text } = shareText();
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copié ✓"; }
+  catch { prompt("Copiez ce message :", text); }
+  setTimeout(() => { e.target.textContent = "Copier pour le chat"; }, 2000);
+}
+
+function showQR() {
+  const { act, url } = shareText();
   const qr = qrcode(0, "M"); qr.addData(url); qr.make();
   const lay = h("div", { class: "qrlay", onclick: () => lay.remove() },
     h("div", { class: "overline" }, act ? `${act.num} · ${act.title}` : cfg.title),
     h("div", { html: qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }) }),
     h("div", {}, h("div", { class: "muted" }, "Code de session"), h("div", { class: "code" }, conf.s.toUpperCase())),
-    h("div", { class: "muted" }, url.replace(/^https?:\/\//, "") + " · cliquez pour fermer"));
+    h("div", { style: "font:700 min(4vw,30px)/1.2 var(--display);color:var(--ink)" }, url.replace(/^https?:\/\//, "")),
+    h("div", { class: "muted" }, "Cliquez dans le chat sur le lien, ou scannez avec votre téléphone · clic pour fermer"));
   document.body.append(lay);
 }
 

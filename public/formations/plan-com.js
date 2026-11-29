@@ -127,32 +127,48 @@ export default {
       id: "ex2", num: "Exercice 2", module: "Module 2 · Le diagnostic",
       title: "Guide d'entretien et analyse SWOT",
       objectif: "Construire un guide d'entretien et une analyse SWOT de communication.",
-      consigne: "En sous-groupes : un guide de 8 à 10 questions pour un public choisi, un SWOT de trois éléments par case, puis la phrase du problème de communication.",
-      livrable: "Un guide d'entretien prêt à l'emploi, un SWOT priorisé et une phrase de diagnostic.",
-      caseHint: "Interrogez par exemple les distributeurs indépendants, ou les jeunes actifs de la région.",
+      consigne: "Seul, en quatre étapes : choisissez qui interroger, adaptez un guide d'entretien type, remplissez votre SWOT, puis résumez le tout en une phrase de diagnostic.",
+      livrable: "Un guide d'entretien prêt à l'emploi, un SWOT et une phrase de diagnostic.",
+      caseHint: "Interrogez par exemple les distributeurs indépendants, inquiets de la vente en ligne, ou les jeunes actifs de la région.",
       fields: [
-        { type: "section", title: "1. Le guide d'entretien", text: "Construction en entonnoir : cadrer, ouvrir large, resserrer, projeter, conclure. 8 à 10 questions au total." },
-        { type: "text", id: "public", label: "Public interrogé", placeholder: "Ex. distributeurs indépendants" },
-        { type: "list", id: "g_cadrer", count: 1, label: "Cadrer", hint: "Objectif de l'entretien, anonymat, durée.", placeholder: "Cet échange sert à…" },
-        { type: "list", id: "g_ouvrir", count: 2, label: "Ouvrir large", placeholder: "Racontez-moi votre dernier contact avec nous" },
-        { type: "list", id: "g_resserrer", count: 4, label: "Resserrer", hint: "Image, messages retenus, canaux utilisés.", placeholder: "Quelle question précise ?" },
-        { type: "list", id: "g_projeter", count: 2, label: "Projeter", placeholder: "Si la marque était une personne, qui serait-elle ?" },
-        { type: "list", id: "g_conclure", count: 1, label: "Conclure", placeholder: "Qu'aurais-je dû vous demander ?" },
-        { type: "section", title: "2. Le SWOT de communication", text: "Trois éléments par case, du plus important au moins important." },
+        { type: "section", title: "Étape 1 sur 4 · Qui allez-vous interroger ?", text: "Le diagnostic part de ce que pensent vos publics, pas de ce que vous pensez d'eux. Choisissez le public dont l'avis compte le plus pour votre plan." },
+        { type: "choice", id: "public", label: "Le public interrogé", cols: true, other: true, wallTitle: "Publics interrogés",
+          options: ["Vos clients", "Vos prospects", "Vos salariés", "Vos partenaires ou distributeurs", "Des journalistes de votre secteur"] },
+
+        { type: "section", title: "Étape 2 sur 4 · Votre guide d'entretien", text: "Voici un guide type de huit questions, construit en entonnoir : on cadre, on ouvre large, on resserre, on projette, on conclut. Adaptez chaque question à votre public : reformulez, remplacez, ajoutez-en deux au plus." },
+        { type: "rows", id: "guide", min: 6, max: 10, rowLabel: "Question", gridCols: 1, gridTemplate: "minmax(170px, 1fr) 4fr", addLabel: "Ajouter une question",
+          default: () => [
+            { etape: "Cadrer", question: "Cet échange de vingt minutes nous aide à améliorer notre communication. Vos réponses restent anonymes. Êtes-vous d'accord pour commencer ?" },
+            { etape: "Ouvrir large", question: "Racontez-moi votre dernier contact avec nous." },
+            { etape: "Ouvrir large", question: "Quand vous pensez à nous, quels sont les trois premiers mots qui vous viennent ?" },
+            { etape: "Resserrer", question: "Qu'est-ce qui nous distingue, selon vous, des autres acteurs que vous connaissez ?" },
+            { etape: "Resserrer", question: "Qu'avez-vous retenu de ce que nous avons communiqué cette année ?" },
+            { etape: "Resserrer", question: "Par quels canaux entendez-vous parler de nous ? Lesquels lisez-vous vraiment ?" },
+            { etape: "Projeter", question: "Si notre organisation était une personne, comment la décririez-vous ?" },
+            { etape: "Conclure", question: "Qu'aurais-je dû vous demander ?" },
+          ],
+          columns: [{ id: "etape", label: "Étape de l'entonnoir", type: "select", options: ["Cadrer", "Ouvrir large", "Resserrer", "Projeter", "Conclure"] },
+            { id: "question", label: "Question", type: "textarea", rows: 2 }] },
+
+        { type: "section", title: "Étape 3 sur 4 · Votre SWOT", text: "Imaginez les réponses que vous obtiendriez. En haut, l'interne : ce qui dépend de vous. En bas, l'externe : ce qui vient de l'environnement. Trois éléments par case, du plus important au moins important." },
         { type: "swot", id: "swot", summaryLabel: "SWOT" },
-        { type: "section", title: "3. La phrase de diagnostic", text: "Elle nomme un public, ce qu'il pense ou ignore, et l'écart avec la réalité." },
+
+        { type: "section", title: "Étape 4 sur 4 · Votre phrase de diagnostic", text: "Elle résume tout ce qui précède : un public, ce qu'il pense ou ignore, et l'écart avec la réalité." },
+        { type: "html", html: `<p class="muted">Exemple : « Notre problème de communication, c'est que les jeunes actifs de la région <b>ignorent que</b> l'entreprise conçoit localement des produits réparables, <b>alors que</b> c'est précisément ce qu'ils recherchent. »</p>` },
         { ...DIAG, summaryLabel: "Phrase de diagnostic" },
       ],
       checks: (d) => {
-        const qn = ["g_cadrer", "g_ouvrir", "g_resserrer", "g_projeter", "g_conclure"].reduce((s, k) => s + (d[k] || []).filter(filled).length, 0);
+        const G = (d.guide || []).filter((r) => filled(r.question));
+        const steps = new Set(G.map((r) => r.etape));
         const sw = d.swot || {};
         const full = ["s", "w", "o", "t"].filter((k) => (sw[k] || []).filter(filled).length >= 3).length;
         const g = d.diag || {};
         return [
-          [filled(d.public), "Un public interrogé est nommé"],
-          [qn >= 8 && qn <= 10, `Guide : ${qn} question${qn > 1 ? "s" : ""} (8 à 10 attendues)`],
-          [full === 4, `SWOT : ${full}/4 cases complètes à trois éléments`],
-          [filled(g.public) && filled(g.ceci) && filled(g.cela), "La phrase de diagnostic nomme un public, une perception et un écart"],
+          [filled(d.public) || filled(d.public_autre), "Étape 1 : un public choisi"],
+          [G.length >= 8 && G.length <= 10, `Étape 2 : ${G.length} question${G.length > 1 ? "s" : ""} (8 à 10 attendues)`],
+          [["Ouvrir large", "Resserrer", "Conclure"].every((e) => steps.has(e)), "Étape 2 : le guide ouvre large, resserre et conclut"],
+          [full === 4, `Étape 3 : ${full}/4 cases complètes à trois éléments`],
+          [filled(g.public) && filled(g.ceci) && filled(g.cela), "Étape 4 : la phrase nomme un public, une perception et un écart"],
         ];
       },
     },
@@ -162,7 +178,7 @@ export default {
       title: "Objectifs et messages associés",
       objectif: "Définir des objectifs de communication et les messages associés.",
       consigne: "Deux objectifs SMART pour deux publics différents, puis une maison de messages : message central, trois piliers, une preuve par pilier.",
-      livrable: "Deux objectifs SMART et une maison de messages relue par un autre groupe.",
+      livrable: "Deux objectifs SMART et une maison de messages.",
       caseHint: "Données de départ utiles : 18 % associent la marque à la fiabilité, 48 % des salariés connaissent le projet.",
       fields: [
         { type: "recall", title: "Votre diagnostic (exercice 2)", render: (dos) => {
@@ -201,8 +217,8 @@ export default {
       id: "ec4", num: "Étude de cas 4", module: "Module 4 · Les publics",
       title: "Du diagnostic à la stratégie",
       objectif: "À partir d'un contexte donné, réaliser un diagnostic de communication et formuler une stratégie.",
-      consigne: "En sous-groupes : phrase de diagnostic, cartographie et priorisation des publics, positionnement, matrice de messages pour trois publics.",
-      livrable: "Une stratégie d'une page, présentée au groupe en format court.",
+      consigne: "Seul, à partir du cas fourni ou de votre organisation : phrase de diagnostic, cartographie et priorisation des publics, positionnement, matrice de messages pour trois publics.",
+      livrable: "Une stratégie d'une page, présentée à l'oral en deux minutes.",
       alwaysCase: true, caseOpen: true,
       caseHint: "Si vous travaillez sur votre organisation, gardez ce cas sous la main pour vous entraîner, ou fermez-le.",
       fields: [
@@ -215,7 +231,7 @@ export default {
         { ...POSI, summaryLabel: "Positionnement" },
         { type: "rows", id: "messages", label: "Matrice de messages", hint: "Pour vos trois publics prioritaires.", min: 3, max: 3, rowLabel: "Public", gridCols: 2,
           columns: [{ id: "public", label: "Public" }, { id: "canal", label: "Premier canal" }, { id: "retenir", label: "Ce qu'il doit retenir", type: "textarea", wide: true }, { id: "preuve", label: "Preuve", wide: true }] },
-        { type: "textarea", id: "pitch", label: "La stratégie en trois phrases", hint: "Pour la présentation courte au groupe, chronométrée.", rows: 3 },
+        { type: "textarea", id: "pitch", label: "La stratégie en trois phrases", hint: "Pour votre présentation orale de deux minutes, chronométrée.", rows: 3 },
       ],
       checks: (d) => {
         const g = d.diag || {};
@@ -275,8 +291,8 @@ export default {
       id: "ex6", num: "Exercice 6", module: "Module 6 · La présentation",
       title: "Arbitrer et négocier",
       objectif: "Arbitrer entre les outils de communication et identifier les arguments clés pour négocier le budget.",
-      consigne: "Le budget de votre plan est réduit de 30 %. Choisissez ce que vous gardez, reportez ou supprimez, puis préparez trois arguments pour défendre votre arbitrage.",
-      livrable: "Un arbitrage argumenté et une simulation de négociation en binôme.",
+      consigne: "Le budget de votre plan est réduit de 30 %. Choisissez ce que vous gardez, reportez ou supprimez, préparez trois arguments, puis répondez aux objections de la direction financière.",
+      livrable: "Un arbitrage argumenté et vos réponses à trois objections.",
       caseHint: "Budget initial envisagé : 410 000 €, soit 287 000 € après la coupe.",
       fields: [
         { type: "rows", id: "lignes", label: "Vos actions et leur budget", hint: "Reprises de vos moyens retenus à l'étude de cas 5 : indiquez un montant pour chacune.", min: 3, max: 12, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
@@ -299,10 +315,10 @@ export default {
           { type: "textarea", id: "texte", label: "Votre argument", rows: 2 },
           { type: "choice", id: "appui", label: "Sur quoi repose-t-il ?", options: ["Un objectif du plan", "Un risque, le coût de l'inaction", "Une préférence pour un outil"] },
         ] },
-        { type: "section", title: "Simulation en binôme", text: "L'un joue la direction financière, l'autre défend le plan. Notez les objections reçues et vos réponses." },
-        { type: "choice", id: "role", label: "Votre rôle", options: ["Je défends le plan", "Je joue la direction financière"] },
-        { type: "rows", id: "echanges", min: 1, max: 5, rowLabel: "Échange", gridCols: 1, addLabel: "Ajouter un échange",
-          columns: [{ id: "objection", label: "Objection", placeholder: "Ex. La communication, ça ne se mesure pas." }, { id: "reponse", label: "Réponse", type: "textarea" }] },
+        { type: "section", title: "Face à la direction financière", text: "Trois objections classiques. Répondez à chacune en une ou deux phrases, en vous appuyant sur votre plan : objectifs, risques, chiffres." },
+        { type: "rows", id: "echanges", min: 3, max: 5, rowLabel: "Objection", gridCols: 1, addLabel: "Ajouter une objection",
+          default: () => [{ objection: "C'est trop cher." }, { objection: "La communication, ça ne se mesure pas." }, { objection: "Faites juste une vidéo." }],
+          columns: [{ id: "objection", label: "Objection" }, { id: "reponse", label: "Votre réponse", type: "textarea" }] },
       ],
       checks: (d) => {
         const L = (d.lignes || []).filter((r) => filled(r.action));
@@ -315,6 +331,7 @@ export default {
           [total > 0 && kept <= total * 0.7 + 0.5, "Le budget gardé respecte la coupe de 30 %"],
           [A.length === 3, "Trois arguments rédigés"],
           [A.length > 0 && A.every((a) => a.appui && a.appui !== "Une préférence pour un outil"), "Les arguments reposent sur des objectifs ou des risques, pas sur des préférences d'outils"],
+          [(d.echanges || []).filter((e) => filled(e.objection) && filled(e.reponse)).length >= 3, "Une réponse à chaque objection"],
         ];
       },
     },
