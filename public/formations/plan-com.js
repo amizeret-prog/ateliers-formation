@@ -127,16 +127,18 @@ export default {
       id: "ex2", num: "Exercice 2", module: "Module 2 · Le diagnostic",
       title: "Guide d'entretien et analyse SWOT",
       objectif: "Construire un guide d'entretien et une analyse SWOT de communication.",
-      consigne: "Seul, en quatre étapes : choisissez qui interroger, adaptez un guide d'entretien type, remplissez votre SWOT, puis résumez le tout en une phrase de diagnostic.",
-      livrable: "Un guide d'entretien prêt à l'emploi, un SWOT et une phrase de diagnostic.",
+      consigne: "Seul, en quatre étapes. L'entretien est simulé : vous rédigez les questions, puis vous imaginez vous-même les réponses de la personne interrogée. Ces réponses nourrissent votre SWOT et votre phrase de diagnostic.",
+      livrable: "Un guide d'entretien prêt à l'emploi, un entretien simulé, un SWOT et une phrase de diagnostic.",
       caseHint: "Interrogez par exemple les distributeurs indépendants, inquiets de la vente en ligne, ou les jeunes actifs de la région.",
       fields: [
-        { type: "section", title: "Étape 1 sur 4 · Qui allez-vous interroger ?", text: "Le diagnostic part de ce que pensent vos publics, pas de ce que vous pensez d'eux. Choisissez le public dont l'avis compte le plus pour votre plan." },
+        { type: "html", html: `<div class="card gold" style="margin:0"><div class="overline">À lire avant de commencer</div><p><b>Un entretien simulé.</b> Vous n'interrogez personne pour de vrai : vous jouez les deux rôles. D'abord l'enquêteur, qui prépare les questions. Ensuite la personne interrogée, qui y répond.</p><p style="margin:0"><b>Les réponses sont fictives et c'est vous qui les rédigez.</b> Sur le cas Maison Orvalle, entreprise inventée, imaginez des réponses plausibles à partir des éléments du cas. Sur votre propre organisation, imaginez ce que ce public vous répondrait vraiment, d'après ce que vous savez de lui.</p></div>` },
+        { type: "section", title: "Étape 1 sur 4 · Qui allez-vous interroger ?", text: "Le diagnostic part de ce que pensent vos publics, pas de ce que vous pensez d'eux. Choisissez le public dont l'avis compte le plus pour votre plan : c'est la personne dont vous imaginerez les réponses." },
         { type: "choice", id: "public", label: "Le public interrogé", cols: true, other: true, wallTitle: "Publics interrogés",
           options: ["Vos clients", "Vos prospects", "Vos salariés", "Vos partenaires ou distributeurs", "Des journalistes de votre secteur"] },
 
-        { type: "section", title: "Étape 2 sur 4 · Votre guide d'entretien", text: "Voici un guide type de huit questions, construit en entonnoir : on cadre, on ouvre large, on resserre, on projette, on conclut. Adaptez chaque question à votre public : reformulez, remplacez, ajoutez-en deux au plus." },
-        { type: "rows", id: "guide", min: 6, max: 10, rowLabel: "Question", gridCols: 1, gridTemplate: "minmax(170px, 1fr) 4fr", addLabel: "Ajouter une question",
+        { type: "section", title: "Étape 2 sur 4 · Votre guide d'entretien, puis l'entretien simulé", text: "Voici un guide type de huit questions, construit en entonnoir : on cadre, on ouvre large, on resserre, on projette, on conclut." },
+        { type: "html", html: `<ol style="margin:0 0 10px;padding-left:20px"><li><b>Adaptez chaque question</b> à votre public : reformulez, remplacez, ajoutez-en deux au plus.</li><li><b>Changez de rôle.</b> Mettez-vous à la place de la personne interrogée et rédigez sa réponse en une ou deux phrases, dans le champ « Réponse imaginée ». Cette réponse est fictive : c'est vous qui l'inventez, de façon réaliste, avec ses hésitations, ses critiques et ses malentendus.</li></ol><p class="muted" style="margin:0">Exemple, un distributeur d'Orvalle. Question : « Racontez-moi votre dernier contact avec nous. » Réponse imaginée : « Le commercial est passé en septembre, très sympathique, mais il ne m'a rien dit de la vente en ligne. Je l'ai appris par un client, et ça ne m'a pas plu. »</p>` },
+        { type: "rows", id: "guide", min: 6, max: 10, rowLabel: "Question", gridCols: 1, gridTemplate: "minmax(150px, 1fr) 2.5fr 2.5fr", addLabel: "Ajouter une question",
           default: () => [
             { etape: "Cadrer", question: "Cet échange de vingt minutes nous aide à améliorer notre communication. Vos réponses restent anonymes. Êtes-vous d'accord pour commencer ?" },
             { etape: "Ouvrir large", question: "Racontez-moi votre dernier contact avec nous." },
@@ -148,9 +150,10 @@ export default {
             { etape: "Conclure", question: "Qu'aurais-je dû vous demander ?" },
           ],
           columns: [{ id: "etape", label: "Étape de l'entonnoir", type: "select", options: ["Cadrer", "Ouvrir large", "Resserrer", "Projeter", "Conclure"] },
-            { id: "question", label: "Question", type: "textarea", rows: 2 }] },
+            { id: "question", label: "Question", type: "textarea", rows: 3 },
+            { id: "reponse", label: "Réponse imaginée de la personne interrogée", type: "textarea", rows: 3, placeholder: "Ce qu'elle vous répondrait, en une ou deux phrases" }] },
 
-        { type: "section", title: "Étape 3 sur 4 · Votre SWOT", text: "Imaginez les réponses que vous obtiendriez. En haut, l'interne : ce qui dépend de vous. En bas, l'externe : ce qui vient de l'environnement. Trois éléments par case, du plus important au moins important." },
+        { type: "section", title: "Étape 3 sur 4 · Votre SWOT", text: "Relisez les réponses que vous avez imaginées : elles sont votre matière première. Classez ce qu'elles révèlent. En haut, l'interne : ce qui dépend de vous. En bas, l'externe : ce qui vient de l'environnement. Trois éléments par case, du plus important au moins important." },
         { type: "swot", id: "swot", summaryLabel: "SWOT" },
 
         { type: "section", title: "Étape 4 sur 4 · Votre phrase de diagnostic", text: "Elle résume tout ce qui précède : un public, ce qu'il pense ou ignore, et l'écart avec la réalité." },
@@ -167,6 +170,7 @@ export default {
           [filled(d.public) || filled(d.public_autre), "Étape 1 : un public choisi"],
           [G.length >= 8 && G.length <= 10, `Étape 2 : ${G.length} question${G.length > 1 ? "s" : ""} (8 à 10 attendues)`],
           [["Ouvrir large", "Resserrer", "Conclure"].every((e) => steps.has(e)), "Étape 2 : le guide ouvre large, resserre et conclut"],
+          [G.length > 0 && G.every((r) => filled(r.reponse)), `Étape 2 : ${G.filter((r) => filled(r.reponse)).length}/${G.length} réponses imaginées rédigées`],
           [full === 4, `Étape 3 : ${full}/4 cases complètes à trois éléments`],
           [filled(g.public) && filled(g.ceci) && filled(g.cela), "Étape 4 : la phrase nomme un public, une perception et un écart"],
         ];
