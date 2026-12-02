@@ -10,6 +10,7 @@ Activités en ligne pour les formations d'Aurélien Mizeret : les participants c
 | Une activité (lien à donner dans le chat) | `/plan-com/ex2` |
 | Dossier du participant (PDF) | `/plan-com/dossier` |
 | Vue formateur à partager à l’écran | `/anim/plan-com` |
+| Outil « Mon plan de communication » | `/plan-com/mon-plan` |
 
 ## Fonctionnement
 
@@ -30,3 +31,13 @@ node tools/dev-server.mjs
 ```
 
 Puis http://localhost:8888/plan-com (clé formateur locale : `test`).
+
+## Outil « Mon plan de communication »
+
+`/plan-com/mon-plan` : huit étapes guidées (organisation, diagnostic, objectifs, publics, messages, actions, budget, calendrier, pilotage), contrôles de cohérence et exports aux couleurs et au logo de l’organisation du stagiaire :
+
+- **Word** (.docx, bibliothèque `docx`) : page de garde, synthèse rédigée automatiquement, sections et tableaux ;
+- **Excel de pilotage** (.xlsx, bibliothèque `exceljs`) : actions et budget (prévu, engagé, payé, écart), calendrier, tableau de bord mensuel avec dernière valeur et avancement calculés, risques avec criticité ;
+- **PDF** de l’aperçu.
+
+Il reprend les réponses de la formation quand le stagiaire est connecté, et fonctionne aussi seul (sauvegarde dans le navigateur, export et import en .json). Code : `public/js/plan/`.

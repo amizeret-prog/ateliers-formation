@@ -22,7 +22,7 @@ export async function downloadPdf(el, filename) {
       image: { type: "jpeg", quality: 0.95 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", "tr", ".card"] },
+      pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", "tr", ".card", ".matrix", ".gantt", ".swot", ".kpis", ".dq", "h2", "h3", "li"] },
     }).from(el).save();
   } finally {
     window.__pdfBusy = false;

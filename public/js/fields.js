@@ -25,8 +25,20 @@ function bindInput(el, obj, key, ctx) {
   return el;
 }
 
+// Sélecteur de mois (AAAA-MM), identique dans tous les navigateurs, libellés en français.
+const MOIS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+function monthSelect(obj, key, ctx) {
+  const y0 = new Date().getFullYear() - 1;
+  const s = h("select", {}, h("option", { value: "" }, "Mois…"));
+  for (let y = y0; y <= y0 + 4; y++) for (let m = 1; m <= 12; m++) { const v = `${y}-${String(m).padStart(2, "0")}`; s.append(h("option", { value: v }, `${MOIS_FR[m - 1]} ${y}`)); }
+  s.value = obj[key] ?? "";
+  s.addEventListener("change", () => { obj[key] = s.value; ctx.changed(s); });
+  return s;
+}
+
 function control(col, obj, ctx) {
   const ph = col.placeholder || "";
+  if (col.type === "month") return monthSelect(obj, col.id, ctx);
   if (col.type === "select") {
     const s = h("select", {}, h("option", { value: "" }, col.empty || "Choisir…"), ...val(col.options, ctx, obj).map((o) => h("option", { value: o }, o)));
     s.value = obj[col.id] ?? "";
@@ -34,7 +46,7 @@ function control(col, obj, ctx) {
     return s;
   }
   if (col.type === "textarea") return bindInput(h("textarea", { rows: col.rows || 2, placeholder: ph }), obj, col.id, ctx);
-  const type = col.type === "number" ? "number" : col.type === "date" ? "date" : "text";
+  const type = col.type === "number" ? "number" : col.type === "date" ? "date" : col.type === "month" ? "month" : "text";
   const inp = h("input", { type, placeholder: ph, inputmode: type === "number" ? "decimal" : null, min: col.min ?? null });
   return bindInput(inp, obj, col.id, ctx);
 }
@@ -79,6 +91,44 @@ export function renderField(spec, obj, ctx) {
     return h("div", { class: "card gold" }, h("div", { class: "overline" }, spec.title || "Rappel"), h("div", { class: "sum", html }));
   }
   if (t === "live") return live(ctx, () => h("div", { html: spec.render(obj, ctx.dossier, ctx) || "" }));
+
+  if (t === "color") {
+    if (!filled(obj[spec.id])) obj[spec.id] = spec.value || "#2F2933";
+    const inp = h("input", { type: "color", style: "width:64px;height:44px;padding:2px;cursor:pointer" });
+    inp.value = obj[spec.id];
+    inp.addEventListener("input", () => { obj[spec.id] = inp.value; ctx.changed(inp); });
+    return wrapField(spec, inp);
+  }
+
+  if (t === "image") {
+    const box = h("div", { class: "actions" });
+    const paint = () => {
+      box.replaceChildren();
+      if (obj[spec.id]) box.append(h("img", { src: obj[spec.id], alt: "", style: "max-height:64px;max-width:200px;border:1px solid var(--line);border-radius:4px;padding:4px;background:#fff" }),
+        h("button", { class: "btn ghost small", type: "button", onclick: () => { obj[spec.id] = ""; paint(); ctx.changed(box); } }, "Retirer"));
+      const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/svg+xml,image/webp", style: "display:none" });
+      file.addEventListener("change", () => {
+        const f = file.files[0]; if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const max = spec.max || 360, r = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement("canvas"); c.width = Math.round(img.width * r) || max; c.height = Math.round(img.height * r) || max;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            obj[spec.id] = c.toDataURL("image/png"); paint(); ctx.changed(box);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(f);
+      });
+      box.append(file, h("button", { class: "btn ghost small", type: "button", onclick: () => file.click() }, obj[spec.id] ? "Changer" : "Choisir un fichier"));
+    };
+    paint();
+    return wrapField(spec, box);
+  }
+
+  if (t === "month") return wrapField(spec, monthSelect(obj, spec.id, ctx));
 
   if (t === "text" || t === "textarea" || t === "number" || t === "date") {
     const el = t === "textarea"
@@ -278,7 +328,7 @@ export function summarize(fields, obj, dossier) {
       case "live":
         if (spec.print) { const html = spec.render(obj, dossier, {}); if (html) out += head + html; }
         break;
-      case "text": case "number": case "date":
+      case "text": case "number": case "date": case "month":
         if (filled(v)) out += head + `<div>${esc(v)}${spec.unit ? " " + esc(spec.unit) : ""}</div>`;
         break;
       case "textarea":

@@ -29,6 +29,7 @@ function resolve(urlPath) {
   if (fs.existsSync(path.join(file, "index.html"))) return path.join(file, "index.html");
   const seg = urlPath.split("/").filter(Boolean);
   if (seg[0] === "anim" && seg.length === 2) return path.join(pub, "anim.html");
+  if (seg[1] === "mon-plan") return path.join(pub, "plan.html");
   if (seg.length >= 1 && seg.length <= 2) return path.join(pub, "app.html");
   return null;
 }

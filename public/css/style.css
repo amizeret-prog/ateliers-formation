@@ -209,3 +209,56 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(199,171,90,.
 .pdf-mode .recap { box-shadow: none; padding: 0; }
 .share { display: grid; gap: 10px; }
 @media (min-width: 720px) { .share { grid-template-columns: repeat(3, 1fr); } }
+
+/* Outil « Mon plan de communication » */
+.planlayout { display: grid; gap: 18px; }
+@media (min-width: 980px) { .planlayout { grid-template-columns: 230px 1fr; align-items: start; } .stepper { position: sticky; top: 16px; } }
+.stepper { background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 10px; display: flex; gap: 4px; overflow-x: auto; }
+@media (min-width: 980px) { .stepper { flex-direction: column; overflow: visible; } }
+.stepper a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r-sm); text-decoration: none; color: var(--text); font-size: 15px; white-space: nowrap; }
+.stepper a .n { width: 24px; height: 24px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px var(--display); background: var(--bg); color: var(--text-soft); flex: none; }
+.stepper a.ok .n { background: var(--ok-bg); color: var(--ok); }
+.stepper a.on { background: var(--surface-gold); color: var(--ink); font-weight: 700; }
+.stepper a.on .n { background: var(--gold); color: var(--ink); }
+.gantt { border-collapse: collapse; font-size: 12px; width: 100%; }
+.gantt th { font: 600 11px var(--body); color: var(--text-soft); padding: 2px; text-align: center; }
+.gantt th span { color: #aaa; }
+.gantt td { border-left: 1px solid var(--line); height: 26px; padding: 3px 1px; text-align: center; min-width: 26px; }
+.gantt td i { display: block; height: 12px; border-radius: 2px; }
+.gantt td em { font-style: normal; color: var(--gold-text); }
+.gantt .gl { text-align: left; border-left: 0; padding-right: 10px; min-width: 160px; font-size: 13px; color: var(--ink); }
+.scoreline { display: flex; align-items: center; gap: 12px; }
+.scoreline .meter { flex: 1; height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.scoreline .meter i { display: block; height: 100%; background: var(--ok); }
+
+/* Document généré (aperçu et PDF) */
+.doc { background: #fff; color: #222; font: 400 14px/1.55 Arial, Helvetica, sans-serif; padding: 34px 38px; border-radius: var(--r-md); box-shadow: var(--shadow); }
+.doc h1 { font: 700 34px/1.15 Arial, Helvetica, sans-serif; letter-spacing: -.01em; margin: 10px 0 14px; }
+.doc h2 { font: 700 21px/1.2 Arial, Helvetica, sans-serif; padding-bottom: 6px; margin: 26px 0 12px; letter-spacing: 0; }
+.doc h3 { font: 700 15px Arial, Helvetica, sans-serif; margin: 16px 0 8px; letter-spacing: 0; }
+.doc p, .doc li { font-size: 14px; }
+.doc .cover { min-height: 860px; padding-top: 40px; }
+.doc .cover .logo { max-height: 90px; max-width: 240px; margin-bottom: 150px; display: block; }
+.doc .cover .kicker { font: 700 13px Arial; letter-spacing: .14em; text-transform: uppercase; }
+.doc .cover .per { font-size: 16px; }
+.doc .cover .by { margin-top: 220px; color: #555; }
+.doc .lead { font-size: 15px; line-height: 1.6; }
+.doc .kpis { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.doc .kp { color: #fff; border-radius: 6px; padding: 10px 14px; min-width: 130px; font-size: 12px; }
+.doc .kp b { display: block; font: 700 22px Arial; }
+.doc .dq { background: #F6F4EE; border-left: 4px solid; padding: 10px 14px; font-weight: 700; }
+.doc .dt { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 12.5px; }
+.doc .dt th { color: #fff; text-align: left; padding: 6px 8px; font-weight: 700; }
+.doc .dt td { padding: 6px 8px; border-bottom: 1px solid #E5E5E5; vertical-align: top; }
+.doc .dt tr:nth-child(odd) td { background: #F7F8FA; }
+.doc .dt .r { text-align: right; }
+.doc .dt .tot td { font-weight: 700; background: #EEF0F3; }
+.doc .swot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.doc .swot .sq { background: #F7F8FA; border-radius: 6px; padding: 10px 12px; }
+.doc .swot ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+.doc .tag { font-size: 11px; color: #777; border: 1px solid #ddd; border-radius: 99px; padding: 0 7px; }
+.doc .mend .matrix .cell { background: #F7F8FA; }
+.doc section { break-inside: auto; }
+.pdf-mode .doc { box-shadow: none; padding: 0; }
+.doc .matrix { grid-template-columns: 0 1fr 1fr; }
+.doc .matrix .ylab { visibility: hidden; }

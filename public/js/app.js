@@ -125,7 +125,8 @@ function viewHome() {
       : `Vous travaillez sur ${profile.org || "votre organisation"}. Chaque activité reprend ce que vous avez produit dans les précédentes.`)),
     list,
     h("div", { class: "actions", style: "margin-top:18px" },
-      h("a", { class: "btn", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
+      h("a", { class: "btn", href: `/${F}/mon-plan` }, "Construire mon vrai plan de communication"),
+      h("a", { class: "btn ghost", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
       h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon dossier complet")))));
 }
 
@@ -218,7 +219,7 @@ function viewQuiz(act) {
           q.explain ? h("p", { class: "explain" }, q.explain) : null));
       });
     }
-    if (act.compareWith && cfg.recap) parts.push(h("p", { style: "margin-top:16px" }, h("a", { class: "btn", href: `/${F}/recap` }, "Voir et télécharger mon récapitulatif")));
+    if (act.compareWith && cfg.recap) parts.push(h("div", { class: "actions", style: "margin-top:16px" }, h("a", { class: "btn", href: `/${F}/recap` }, "Voir et télécharger mon récapitulatif"), h("a", { class: "btn ink", href: `/${F}/mon-plan` }, "Construire mon vrai plan de communication")));
     if (act.link && act.link.url) parts.push(h("p", { style: "margin-top:16px" }, h("a", { class: "btn", href: act.link.url, target: "_blank", rel: "noopener" }, act.link.label)));
     box.replaceChildren(...parts);
   };
@@ -312,6 +313,7 @@ function viewRecap(prof, readOnly) {
   const share = h("div", { class: "card gold no-print" },
     h("h3", {}, "Gardez-le avec vous"),
     h("p", { class: "muted" }, "Trois façons de le retrouver après la formation. Le lien personnel reste valable 90 jours après votre dernière modification."),
+      readOnly ? null : h("p", { style: "margin:0 0 12px" }, h("a", { href: `/${F}/mon-plan` }, "Étape suivante : construire votre vrai plan de communication, exportable en Word, Excel et PDF →")),
     h("div", { class: "share" }, pdfBtn,
       h("button", { class: "btn ink", onclick: mail }, "M'envoyer par e-mail"),
       h("button", { class: "btn ghost", onclick: copy }, "Copier mon lien personnel")));
