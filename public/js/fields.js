@@ -233,11 +233,19 @@ export function renderField(spec, obj, ctx) {
     if (!Array.isArray(obj[spec.id])) obj[spec.id] = [];
     const arr = obj[spec.id];
     const box = h("div");
-    for (let i = 0; i < spec.repeat; i++) {
-      if (!arr[i]) arr[i] = {};
-      const title = typeof spec.itemTitle === "function" ? spec.itemTitle(i, ctx.dossier) : `${spec.itemTitle || "Élément"} ${i + 1}`;
-      box.append(h("div", { class: "group" }, h("h3", {}, title), renderFields(spec.fields, arr[i], ctx)));
-    }
+    const build = () => {
+      box.replaceChildren();
+      for (let i = 0; i < spec.repeat; i++) {
+        if (!arr[i]) arr[i] = {};
+        const title = typeof spec.itemTitle === "function" ? spec.itemTitle(i, ctx.dossier) : `${spec.itemTitle || "Élément"} ${i + 1}`;
+        ctx.groupIndex = i;
+        box.append(h("div", { class: "group" }, h("h3", {}, title), renderFields(spec.fields, arr[i], ctx)));
+      }
+      return box;
+    };
+    build();
+    // dynamic : le groupe se redessine quand un autre champ de l'activité change (ex. titres repris d'un choix).
+    if (spec.dynamic) ctx.lives.push({ box, paint: build });
     return h("div", { class: "field" }, spec.label ? h("h3", {}, spec.label) : null, spec.hint ? h("p", { class: "hint" }, spec.hint) : null, box);
   }
 

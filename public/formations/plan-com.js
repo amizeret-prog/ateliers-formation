@@ -35,19 +35,27 @@ const CHECKLIST = [
 const RACI_ROLES = ["Responsable communication", "Chargé de communication", "Commercial", "Direction", "Prestataire ou agence"];
 
 const diagText = (d) => composeSentence(DIAG, d && d.diag);
+const prioritaires = (dos) => (dos.ec4?.prio || []).filter(filled);
+const MOYENS = [
+  "Paid · Publicité en ligne ciblée", "Paid · Salon ou événement professionnel", "Paid · Partenariat avec un créateur de contenu",
+  "Earned · Relations presse", "Earned · Avis clients et bouche-à-oreille", "Earned · Intervention en conférence",
+  "Shared · Publications LinkedIn", "Shared · Salariés ambassadeurs", "Shared · Communauté d'utilisateurs",
+  "Owned · Site web, page dédiée", "Owned · Newsletter ou emailing", "Owned · Rencontres ou webinaires organisés par nous", "Owned · Supports internes (intranet, réunions d'équipe)",
+];
+const sansFamille = (m) => String(m).replace(/^(Paid|Earned|Shared|Owned) · /, "").replace(/^Autre : /, "");
 
-function mendelow(rows) {
+function mendelow(rows, prio = []) {
   const q = { ff: [], fa: [], af: [], aa: [] };
   for (const r of rows || []) {
     if (!filled(r.public) || !r.pouvoir || !r.interet) continue;
     const k = (r.pouvoir === "Fort" ? "f" : "a") + (r.interet === "Fort" ? "f" : "a");
-    q[k].push(r.public + (r.priorite === "1" ? " ★" : ""));
+    q[k].push(r.public + (prio.includes(r.public) ? " ★" : ""));
   }
   const cell = (k, t, s) => `<div class="cell"><b>${t}</b><div class="muted" style="font-size:12px">${s}</div>${q[k].map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
   return `<div class="matrix"><div class="ylab">Pouvoir →</div>
     ${cell("fa", "Satisfaire", "Pouvoir fort · intérêt faible")}${cell("ff", "Associer étroitement", "Pouvoir fort · intérêt fort")}
     ${cell("aa", "Surveiller", "Pouvoir faible · intérêt faible")}${cell("af", "Informer, écouter", "Pouvoir faible · intérêt fort")}
-    <div class="xlab">Intérêt →</div></div><p class="muted" style="margin-top:6px">★ = priorité 1</p>`;
+    <div class="xlab">Intérêt →</div></div><p class="muted" style="margin-top:6px">★ = public prioritaire</p>`;
 }
 
 function house(o) {
@@ -221,33 +229,40 @@ export default {
       id: "ec4", num: "Étude de cas 4", module: "Module 4 · Les publics",
       title: "Du diagnostic à la stratégie",
       objectif: "À partir d'un contexte donné, réaliser un diagnostic de communication et formuler une stratégie.",
-      consigne: "Seul, à partir du cas fourni ou de votre organisation : phrase de diagnostic, cartographie et priorisation des publics, positionnement, matrice de messages pour trois publics.",
-      livrable: "Une stratégie d'une page, présentée à l'oral en deux minutes.",
-      alwaysCase: true, caseOpen: true,
+      consigne: "Seul, en trois temps : vérifiez votre phrase de diagnostic, placez vos publics sur la matrice pouvoir et intérêt pour choisir les deux prioritaires, puis rédigez votre positionnement et ce que chacun doit retenir.",
+      livrable: "Une stratégie d'une page : diagnostic, publics prioritaires, positionnement, messages.",
+      alwaysCase: true,
       caseHint: "Si vous travaillez sur votre organisation, gardez ce cas sous la main pour vous entraîner, ou fermez-le.",
       fields: [
-        { ...DIAG, label: "Phrase de diagnostic", hint: "Reprise de l'exercice 2 si vous l'avez faite : ajustez-la.", default: (dos) => dos.ex2?.diag, summaryLabel: "Diagnostic" },
-        { type: "rows", id: "publics", label: "Cartographie et priorisation des publics", hint: "Internes et externes. Priorité 1 : ceux sans qui l'objectif échoue.", min: 3, max: 8, rowLabel: "Public", gridCols: 5, addLabel: "Ajouter un public",
-          columns: [{ id: "public", label: "Public" }, { id: "type", label: "Interne / externe", type: "select", options: ["Interne", "Externe"] },
-            { id: "pouvoir", label: "Pouvoir", type: "select", options: ["Fort", "Faible"] }, { id: "interet", label: "Intérêt", type: "select", options: ["Fort", "Faible"] },
-            { id: "priorite", label: "Priorité", type: "select", options: ["1", "2", "Hors plan"] }] },
-        { type: "live", id: "matrice", print: true, summaryLabel: "Matrice pouvoir et intérêt", render: (o) => mendelow(o.publics) },
+        { type: "section", title: "1. Le diagnostic", text: "Repris de l'exercice 2. Ajustez-le seulement si besoin." },
+        { ...DIAG, default: (dos) => dos.ex2?.diag, summaryLabel: "Diagnostic" },
+
+        { type: "section", title: "2. Les publics", text: "Quatre publics, dont au moins un public interne. Pour chacun, deux clics : son pouvoir sur votre projet, son intérêt pour lui. La matrice se dessine toute seule." },
+        { type: "rows", id: "publics", min: 4, max: 6, rowLabel: "Public", gridCols: 3, addLabel: "Ajouter un public",
+          columns: [{ id: "public", label: "Public" }, { id: "pouvoir", label: "Pouvoir", type: "select", options: ["Fort", "Faible"] }, { id: "interet", label: "Intérêt", type: "select", options: ["Fort", "Faible"] }] },
+        { type: "live", id: "matrice", print: true, summaryLabel: "Matrice pouvoir et intérêt", render: (o) => mendelow(o.publics, o.prio || []) },
+        { type: "pick", id: "prio", label: "Vos deux publics prioritaires", hint: "Ceux sans qui votre objectif échoue. Ils seront repris dans l'étude de cas 5.", max: 2, dynamic: true, wallTitle: "Publics jugés prioritaires",
+          options: (dos, o) => [...new Set((o.publics || []).map((r) => (r.public || "").trim()).filter(Boolean))], emptyText: "Nommez d'abord vos publics ci-dessus." },
+
+        { type: "section", title: "3. Positionnement et messages" },
         { ...POSI, summaryLabel: "Positionnement" },
-        { type: "rows", id: "messages", label: "Matrice de messages", hint: "Pour vos trois publics prioritaires.", min: 3, max: 3, rowLabel: "Public", gridCols: 2,
-          columns: [{ id: "public", label: "Public" }, { id: "canal", label: "Premier canal" }, { id: "retenir", label: "Ce qu'il doit retenir", type: "textarea", wide: true }, { id: "preuve", label: "Preuve", wide: true }] },
-        { type: "textarea", id: "pitch", label: "La stratégie en trois phrases", hint: "Pour votre présentation orale de deux minutes, chronométrée.", rows: 3 },
+        { type: "group", id: "messages", repeat: 2, dynamic: true, itemTitle: (i, dos) => `Ce que doit retenir ${(dos.ec4?.prio || [])[i] || "le public prioritaire " + (i + 1)}`, fields: [
+          { type: "text", id: "public", label: "Public", default: (dos, o, ctx) => (dos.ec4?.prio || [])[ctx.groupIndex] },
+          { type: "text", id: "retenir", label: "Le message, en une phrase" },
+          { type: "text", id: "preuve", label: "La preuve qui le rend crédible" },
+        ] },
       ],
       checks: (d) => {
         const g = d.diag || {};
         const pubs = (d.publics || []).filter((r) => filled(r.public));
-        const m = (d.messages || []).filter((r) => filled(r.public));
         const po = d.posi || {};
+        const m = (d.messages || []).filter((x) => x && filled(x.retenir));
         return [
           [filled(g.public) && filled(g.ceci) && filled(g.cela), "Diagnostic complet"],
-          [pubs.length >= 3 && pubs.every((r) => r.priorite), "Au moins trois publics, tous priorisés"],
-          [pubs.some((r) => r.type === "Interne") && pubs.some((r) => r.type === "Externe"), "Des publics internes et externes"],
+          [pubs.length >= 4 && pubs.every((r) => r.pouvoir && r.interet), "Quatre publics placés sur la matrice"],
+          [(d.prio || []).length === 2, "Deux publics prioritaires choisis"],
           [["public", "marque", "categorie", "benefice", "preuve"].every((k) => filled(po[k])), "Positionnement complet, preuve comprise"],
-          [m.length === 3 && m.every((r) => filled(r.preuve) && filled(r.canal)), "Trois messages, chacun avec une preuve et un canal"],
+          [m.length === 2 && m.every((x) => filled(x.preuve)), "Un message et une preuve pour chaque public prioritaire"],
         ];
       },
     },
@@ -256,37 +271,31 @@ export default {
       id: "ec5", num: "Étude de cas 5", module: "Module 5 · Le mix",
       title: "Critères et stratégie de mix",
       objectif: "Choisir les critères et mettre en place la stratégie de mix-communication.",
-      consigne: "Pour deux publics prioritaires : pondérez les critères, listez quatre à six moyens possibles, retenez-en trois par public et ordonnez-les selon les quatre principes.",
+      consigne: "Choisissez vos trois critères décisifs, puis, pour chacun de vos deux publics prioritaires, retenez trois moyens et dites dans quel ordre vous les déployez.",
       livrable: "Un mix argumenté par public, avec l'ordre de diffusion et les synergies prévues.",
       fields: [
-        { type: "recall", title: "Vos publics prioritaires (étude de cas 4)", render: (dos) => {
-          const p = (dos.ec4?.publics || []).filter((r) => filled(r.public) && r.priorite === "1");
-          return p.length ? `<ul>${p.map((r) => `<li>${esc(r.public)}</li>`).join("")}</ul>` : "";
-        } },
-        { type: "grid", id: "poids", label: "Pondération des critères", hint: "0 : indifférent · 3 : décisif pour votre plan.", corner: "Critère", rows: CRITERES, cols: ["Poids"], cell: { type: "select", options: ["0", "1", "2", "3"], empty: "·" } },
+        { type: "pick", id: "criteres", label: "Vos trois critères décisifs", hint: "Ceux qui pèsent le plus dans vos choix. Les autres comptent, moins.", max: 3, options: CRITERES, cols: true, wallTitle: "Critères jugés décisifs" },
         { type: "group", id: "mix", repeat: 2, itemTitle: (i, dos) => {
-          const p = (dos.ec4?.publics || []).filter((r) => filled(r.public) && r.priorite === "1")[i];
-          return `Public prioritaire ${i + 1}${p ? " · " + p.public : ""}`;
+          const p = prioritaires(dos)[i];
+          return `Public prioritaire ${i + 1}${p ? " · " + p : ""}`;
         }, fields: [
-          { type: "text", id: "public", label: "Public" },
-          { type: "rows", id: "moyens", min: 4, max: 6, rowLabel: "Moyen", gridCols: 3, addLabel: "Ajouter un moyen",
-            columns: [{ id: "moyen", label: "Moyen", placeholder: "Ex. rencontres régionales" }, { id: "famille", label: "Famille PESO", type: "select", options: PESO },
-              { id: "retenu", label: "Retenu ?", type: "select", options: ["Oui", "Non"] }, { id: "ordre", label: "Ordre de diffusion", type: "select", options: ["1", "2", "3"] },
-              { id: "critere", label: "Critère décisif", type: "select", options: CRITERES }] },
-          { type: "textarea", id: "synergies", label: "Synergies prévues", rows: 2, placeholder: "Ex. l'article obtenu est relayé par les salariés et archivé sur le site" },
+          { type: "text", id: "public", label: "Public", default: (dos, o, ctx) => prioritaires(dos)[ctx.groupIndex] },
+          { type: "multi", id: "moyens", label: "Vos trois moyens", hint: "Combinez au moins deux familles : payé, gagné, partagé, possédé.", max: 3, cols: true, other: true, options: MOYENS },
+          { type: "textarea", id: "ordre", label: "Dans quel ordre, et pourquoi ?", rows: 2, placeholder: "Ex. d'abord les réunions d'équipe, pour que les salariés l'apprennent avant la presse, puis…" },
         ] },
+        { type: "textarea", id: "synergies", label: "Une synergie entre vos moyens", rows: 2, placeholder: "Ex. l'article de presse obtenu est relayé par les salariés et repris sur le site" },
       ],
       checks: (d) => {
-        const res = [[Object.values(d.poids || {}).filter((x) => filled(x?.Poids)).length === CRITERES.length, "Les huit critères sont pondérés"]];
+        const res = [[(d.criteres || []).length === 3, "Trois critères décisifs choisis"]];
         (d.mix || []).forEach((m, i) => {
-          const all = (m?.moyens || []).filter((r) => filled(r.moyen));
-          const ret = all.filter((r) => r.retenu === "Oui");
+          const M = [...(m?.moyens || []), ...(filled(m?.moyens_autre) ? ["Autre"] : [])];
+          const fam = new Set((m?.moyens || []).map((x) => x.split(" · ")[0]));
           res.push([filled(m?.public), `Public ${i + 1} nommé`]);
-          res.push([all.length >= 4, `Public ${i + 1} : ${all.length} moyens envisagés (4 à 6)`]);
-          res.push([ret.length === 3, `Public ${i + 1} : ${ret.length} moyen${ret.length > 1 ? "s" : ""} retenu${ret.length > 1 ? "s" : ""} (3 attendus)`]);
-          res.push([ret.length > 0 && ret.every((r) => r.ordre && r.critere), `Public ${i + 1} : chaque moyen retenu a un ordre et un critère`]);
-          res.push([new Set(ret.map((r) => r.famille).filter(Boolean)).size >= 2, `Public ${i + 1} : au moins deux familles PESO combinées`]);
+          res.push([M.length === 3, `Public ${i + 1} : ${M.length}/3 moyens`]);
+          res.push([fam.size >= 2 || (fam.size === 1 && filled(m?.moyens_autre)), `Public ${i + 1} : au moins deux familles combinées`]);
+          res.push([filled(m?.ordre), `Public ${i + 1} : ordre de diffusion justifié`]);
         });
+        res.push([filled(d.synergies), "Une synergie prévue"]);
         return res;
       },
     },
@@ -302,8 +311,8 @@ export default {
         { type: "rows", id: "lignes", label: "Vos actions et leur budget", hint: "Reprises de vos moyens retenus à l'étude de cas 5 : indiquez un montant pour chacune.", min: 3, max: 12, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
           default: (dos) => {
             const seen = new Set();
-            return (dos.ec5?.mix || []).flatMap((m) => (m?.moyens || []).filter((r) => r.retenu === "Oui" && filled(r.moyen)))
-              .filter((r) => !seen.has(r.moyen.toLowerCase()) && seen.add(r.moyen.toLowerCase())).map((r) => ({ action: r.moyen }));
+            return (dos.ec5?.mix || []).flatMap((m) => [...(m?.moyens || []), ...(filled(m?.moyens_autre) ? [m.moyens_autre] : [])].map(sansFamille))
+              .filter((x) => filled(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).map((x) => ({ action: x }));
           },
           columns: [{ id: "action", label: "Action" }, { id: "montant", label: "Budget initial (€)", type: "number", min: 0 }, { id: "decision", label: "Décision", type: "select", options: ["Garder", "Réduire de moitié", "Reporter", "Supprimer"] }] },
         { type: "live", id: "bilan", print: true, summaryLabel: "Arbitrage", render: (o) => {
