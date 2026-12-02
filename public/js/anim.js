@@ -1,5 +1,6 @@
 import { h, esc, summarize, tally } from "./fields.js";
 import { api, slug } from "./api.js";
+import { downloadPdf } from "./pdf.js";
 
 const F = slug(location.pathname.split("/").filter(Boolean)[1] || "");
 const root = document.getElementById("app");
@@ -59,7 +60,7 @@ const info = h("span", { class: "muted", style: "color:var(--on-ink-soft)" });
 const clock = h("span", { class: "clock" });
 
 function toolbar() {
-  const sel = h("select", {}, h("option", { value: "_overview" }, "Vue d'ensemble"), ...cfg.activities.map((a) => h("option", { value: a.id }, `${a.num} · ${a.title}`)));
+  const sel = h("select", {}, h("option", { value: "_synthese" }, "Synthèse de session"), h("option", { value: "_overview" }, "Vue d'ensemble"), ...cfg.activities.map((a) => h("option", { value: a.id }, `${a.num} · ${a.title}`)));
   sel.value = current;
   sel.addEventListener("change", () => { current = sel.value; conf.act = current; saveConf(); paint(); });
   const timerBtn = (m) => h("button", { class: "btn small", onclick: () => { timerEnd = Date.now() + m * 60000; tick(); } }, `${m} min`);
@@ -169,14 +170,77 @@ function formWall(act) {
   return out;
 }
 
+// ---------- Synthèse de session ----------
+const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html.replace(/<\/(div|p|li|tr|h\d)>/g, " · </$1>"); return d.textContent.replace(/\s+/g, " ").replace(/( · )+/g, " · ").replace(/^ · | · $/g, "").trim(); };
+const recapLink = (p) => `${location.origin}/${F}/recap?s=${encodeURIComponent(conf.s)}&p=${encodeURIComponent(p.id)}`;
+const isDone = (a, x) => x && (a.type === "quiz" ? x.done : Object.keys(x).some((k) => k !== "_ts"));
+
+function exportCsv() {
+  const acts = cfg.activities;
+  const head = ["Pseudo", "Organisation", "Cas fourni", "Activités faites", ...acts.map((a) => (a.type === "quiz" ? `${a.title} (score)` : `${a.num} · ${a.title}`)), "Lien du récapitulatif"];
+  const rows = participants.map((p) => [p.pseudo || p.id, p.org || "", p.cas ? "oui" : "non", acts.filter((a) => isDone(a, p.answers?.[a.id])).length + "/" + acts.length,
+    ...acts.map((a) => { const x = p.answers?.[a.id]; if (!x) return ""; return a.type === "quiz" ? (x.done ? `${x.score}/${quizLen(a)}` : "") : plain(summarize(a.fields, x, p.answers)); }), recapLink(p)]);
+  const csv = "\ufeff" + [head, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: `session-${conf.s}-reponses.csv` });
+  document.body.append(a); a.click(); a.remove();
+}
+
+async function copyRecaps(e) {
+  const text = `Votre récapitulatif personnel de la formation « ${cfg.title} » (téléchargeable en PDF) :\n` + participants.map((p) => `${p.pseudo || p.id} : ${recapLink(p)}`).join("\n");
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Liens copiés ✓"; } catch { prompt("Copiez :", text); }
+  setTimeout(() => { e.target.textContent = "Copier les liens des récaps pour le chat"; }, 2500);
+}
+
+function synthese() {
+  const acts = cfg.activities;
+  const quizzes = acts.filter((a) => a.type === "quiz");
+  const first = quizzes.find((a) => !a.compareWith), last = quizzes.find((a) => a.compareWith);
+  const sc = (a) => participants.filter((p) => p.answers?.[a?.id]?.done).map((p) => p.answers[a.id].score);
+  const before = first ? sc(first) : [], after = last ? sc(last) : [];
+  const completion = participants.length ? mean(participants.map((p) => acts.filter((a) => isDone(a, p.answers?.[a.id])).length / acts.length)) : 0;
+  const sheet = h("div", { id: "synthese-pdf" });
+  sheet.append(h("div", { class: "card" },
+    h("div", { class: "overline" }, `${cfg.org} · session ${conf.s.toUpperCase()} · ${new Date().toLocaleDateString("fr-FR")}`),
+    h("h2", {}, "Synthèse de session"),
+    h("div", { class: "stat" },
+      h("div", { class: "s" }, h("b", {}, String(participants.length)), "Participants"),
+      h("div", { class: "s" }, h("b", {}, Math.round(completion * 100) + " %"), "Activités réalisées"),
+      before.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(before)) + "/12"), "Test de début") : null,
+      after.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(after)) + "/12"), "Test de fin") : null,
+      before.length && after.length ? h("div", { class: "s light" }, h("b", {}, (mean(after) - mean(before) >= 0 ? "+" : "") + fmt(mean(after) - mean(before))), "Progression moyenne") : null)));
+  const ref = after.length ? last : before.length ? first : null;
+  if (ref) {
+    const qs = cfg.quizzes[ref.quiz];
+    const done = participants.filter((p) => p.answers?.[ref.id]?.done);
+    const rates = qs.map((q, i) => [q.q, Math.round((done.filter((p) => p.answers[ref.id].answers[i] === q.answer).length / done.length) * 100)]).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    sheet.append(h("div", { class: "card" }, h("h3", {}, `Notions à retravailler (${ref.title.toLowerCase()})`), bars(rates, " %")));
+  }
+  for (const a of acts.filter((x) => x.type !== "quiz")) {
+    const blocks = a.fields.filter((f) => ["multi", "choice", "checklist", "pick"].includes(f.type) && !f.noTally).map((f) => [f, tally(f, participants, a.id)]).filter(([, t]) => t.length);
+    if (blocks.length) sheet.append(h("div", { class: "card" }, h("div", { class: "overline" }, a.num), h("h3", {}, a.title),
+      ...blocks.map(([f, t]) => h("div", { style: "margin-bottom:12px" }, h("div", { class: "muted", style: "margin-bottom:4px" }, f.wallTitle || f.label), bars(t.slice(0, 6))))));
+  }
+  const table = h("table", { class: "gridtable" }, h("tr", {}, h("th", {}, "Participant"), h("th", {}, "Activités"), h("th", {}, "Début"), h("th", {}, "Fin"), h("th", { class: "no-print" }, "Récapitulatif")));
+  for (const p of participants) {
+    const s0 = first && p.answers?.[first.id]?.done ? p.answers[first.id].score : "·", s1 = last && p.answers?.[last.id]?.done ? p.answers[last.id].score : "·";
+    table.append(h("tr", {}, h("td", {}, name(p), h("div", { class: "muted" }, p.cas ? "cas fourni" : p.org || "")), h("td", {}, `${acts.filter((a) => isDone(a, p.answers?.[a.id])).length}/${acts.length}`),
+      h("td", {}, String(s0)), h("td", {}, String(s1)), h("td", { class: "no-print" }, h("a", { href: recapLink(p), target: "_blank" }, "Ouvrir"))));
+  }
+  sheet.append(h("div", { class: "card scroll-x" }, h("h3", {}, "Participants"), table));
+  const pdfBtn = h("button", { class: "btn", onclick: async (e) => { e.target.disabled = true; try { await downloadPdf(sheet, `synthese-session-${conf.s}.pdf`); } finally { e.target.disabled = false; } } }, "Télécharger la synthèse (PDF)");
+  return [h("div", { class: "card gold actions" }, pdfBtn,
+    h("button", { class: "btn ink", onclick: exportCsv }, "Exporter toutes les réponses (Excel)"),
+    h("button", { class: "btn ghost", onclick: copyRecaps }, "Copier les liens des récaps pour le chat")), sheet];
+}
+
 function paint() {
   const act = cfg.activities.find((a) => a.id === current);
-  const content = !act ? overview() : act.type === "quiz" ? quizWall(act) : formWall(act);
+  const content = current === "_synthese" ? synthese() : !act ? overview() : act.type === "quiz" ? quizWall(act) : formWall(act);
   body.replaceChildren(...content);
 }
 
 async function refresh() {
-  if (document.hidden) return;
+  if (document.hidden || window.__pdfBusy) return;
   try {
     const r = await api.get("wall", { f: F, s: conf.s, k: conf.k });
     participants = r.participants.sort((a, b) => (a.pseudo || "").localeCompare(b.pseudo || ""));

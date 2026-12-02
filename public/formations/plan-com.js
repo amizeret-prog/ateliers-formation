@@ -104,6 +104,62 @@ export default {
     ],
   },
 
+  // Récapitulatif d'une page : ce que le stagiaire emporte et relit dans trois mois.
+  recap: (dos) => {
+    let num = 0;
+    const sec = (_, title, body) => (body ? `<section><h2><span>${++num}</span>${title}</h2>${body}</section>` : "");
+    const ul = (arr) => { const a = (arr || []).filter(filled); return a.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""; };
+    const out = [];
+    const next = () => 0;
+
+    const a = dos["test-amont"], b = dos["test-aval"];
+    if (a?.done || b?.done) {
+      out.push(`<section><div class="kpis">${a?.done ? `<div class="kpi"><b>${a.score}/12</b>Test de début</div>` : ""}${b?.done ? `<div class="kpi"><b>${b.score}/12</b>Test de fin</div>` : ""}${a?.done && b?.done ? `<div class="kpi"><b>${b.score - a.score >= 0 ? "+" : ""}${b.score - a.score}</b>Progression</div>` : ""}</div></section>`);
+    }
+    const diag = composeSentence(DIAG, dos.ec4?.diag) || diagText(dos.ex2);
+    out.push(sec(next(), "Mon diagnostic", diag ? `<p class="quote">${esc(diag)}</p>` : ""));
+
+    const objs = (dos.ec3?.objs || []).filter((o) => o && (filled(o.formulation) || filled(o.indicateur)));
+    out.push(sec(next(), "Mes objectifs", ul(objs.map((o) => o.formulation || `${o.public || ""} : ${o.indicateur || ""} de ${o.depart || "?"} à ${o.cible || "?"}${o.echeance ? ", échéance " + o.echeance : ""}`))));
+
+    const posi = composeSentence(POSI, dos.ec4?.posi);
+    const toit = dos.ec3?.toit;
+    out.push(sec(next(), "Mon positionnement et mon message", (posi ? `<p class="quote">${esc(posi)}</p>` : "") + (filled(toit) ? `<p><b>Message central :</b> ${esc(toit)}</p>` : "")));
+
+    const msgs = (dos.ec4?.messages || []).filter((m) => m && filled(m.retenir));
+    out.push(sec(next(), "Mes publics prioritaires", msgs.length
+      ? ul(msgs.map((m) => `${m.public || "Public"} : ${m.retenir}${filled(m.preuve) ? " (preuve : " + m.preuve + ")" : ""}`))
+      : ul(dos.ec4?.prio)));
+
+    const mix = (dos.ec5?.mix || []).filter((m) => m && ((m.moyens || []).length || filled(m.moyens_autre)));
+    out.push(sec(next(), "Mon mix", mix.map((m) => `<p><b>${esc(m.public || "Public")} :</b> ${esc([...(m.moyens || []).map(sansFamille), m.moyens_autre].filter(filled).join(", "))}${filled(m.ordre) ? `<br><span class="muted">${esc(m.ordre)}</span>` : ""}</p>`).join("")));
+
+    const e7 = dos.ec7 || {};
+    const act = e7.action || e7.action_autre;
+    if (filled(act)) {
+      const tot = Object.values(e7.budget || {}).reduce((t, x) => t + n(x?.Montant), 0);
+      const items = [`<b>${esc(act)}</b>${e7.date ? " · date clé : " + esc(e7.date) : ""}`];
+      if (filled(e7.objectif)) items.push(esc(e7.objectif));
+      if (tot) items.push(`Budget : ${euros(tot)}, dont ${euros(n(e7.budget?.Mesure?.Montant))} pour la mesure`);
+      if (filled(e7.indicateur)) items.push(`Indicateur : ${esc(e7.indicateur)}${e7.ratio ? " · " + esc(e7.ratio) + (filled(e7.ratioVal) ? " : " + esc(e7.ratioVal) : "") : ""}`);
+      out.push(sec(next(), "Mon action phare", `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`));
+    }
+
+    const e8 = dos.ex8 || {};
+    const suivi = ul(e8.priorites) + (filled(e8.signal) ? `<p><b>Si</b> ${esc(e8.signal)}, <b>alors</b> ${esc(e8.reponse || "…")}${filled(e8.decideur) ? ` (décision : ${esc(e8.decideur)})` : ""}.</p>` : "");
+    out.push(sec(next(), "Mon suivi", suivi));
+
+    const p90 = dos.plan90 || {};
+    const phases = ["Diagnostiquer", "Construire", "Lancer et mesurer"];
+    const p90html = (filled(p90.lundi) ? `<p class="quote">Dès lundi : ${esc(p90.lundi)}</p>` : "") +
+      (p90.phases || []).map((ph, i) => {
+        const L = (ph?.actions || []).filter((x) => filled(x.action));
+        return L.length ? `<p><b>${phases[i]} :</b> ${L.map((x) => esc(x.action) + (x.date ? " (" + esc(x.date) + ")" : "")).join(" · ")}</p>` : "";
+      }).join("");
+    out.push(sec(next(), "Mes 90 prochains jours", p90html));
+    return out.filter(Boolean).join("");
+  },
+
   activities: [
     {
       id: "test-amont", type: "quiz", quiz: "positionnement", num: "Activité 0", module: "Introduction",
@@ -467,7 +523,7 @@ export default {
       consigne: "Reprenez le test du début, puis complétez le questionnaire d'évaluation ORSYS.",
       livrable: "Votre progression entre le début et la fin, et votre avis sur la formation.",
       intro: "Les mêmes 12 questions qu'au début.",
-      message: "Pensez à compléter le questionnaire d'évaluation ORSYS. Votre plan complet se télécharge depuis « Mon plan de communication ».",
+      message: "Votre récapitulatif d'une page est prêt : téléchargez-le en PDF ou envoyez-le-vous par e-mail. Pensez aussi au questionnaire d'évaluation ORSYS.",
       link: { label: "Questionnaire d'évaluation ORSYS", url: "" },
     },
   ],

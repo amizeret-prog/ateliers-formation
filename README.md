@@ -15,7 +15,8 @@ Activités en ligne pour les formations d'Aurélien Mizeret : les participants c
 
 - **Front** : HTML, CSS et JavaScript sans compilation, dans `public/`.
 - **Données** : fonctions Netlify (`netlify/functions/api.mjs`) et Netlify Blobs. Un dossier par participant et par session.
-- **Vue formateur** : protégée par la variable d'environnement `ANIM_KEY` (à définir dans Netlify).
+- **Vue formateur** : protégée par la variable d’environnement `ANIM_KEY` (à définir dans Netlify). Elle propose une synthèse de session en PDF, un export Excel des réponses et les liens des récapitulatifs.
+- **Récapitulatif participant** : `/plan-com/recap`, une page qui se télécharge en PDF, s’envoie par e-mail ou se rouvre par un lien personnel.
 - **Purge** : `netlify/functions/purge.mjs` supprime chaque nuit les dossiers inactifs depuis 90 jours.
 
 ## Ajouter une formation

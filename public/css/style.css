@@ -191,3 +191,21 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(199,171,90,.
   .rows .row .grid[style*="--cols:1"] { grid-template-columns: 1fr; }
   .house .pillars { grid-template-columns: 1fr; }
 }
+
+/* Récapitulatif d'une page */
+.recap { background: #fff; color: var(--text); padding: 28px; border-radius: var(--r-md); box-shadow: var(--shadow); }
+.recap .rhead { border-bottom: 3px solid var(--gold); padding-bottom: 14px; margin-bottom: 18px; }
+.recap .rhead h1 { font-size: 28px; margin-bottom: 4px; }
+.recap section { margin-bottom: 16px; break-inside: avoid; }
+.recap h2 { font-size: 17px; margin: 0 0 6px; color: var(--ink); }
+.recap h2 span { color: var(--gold-text); margin-right: 6px; }
+.recap p, .recap li { font-size: 15px; line-height: 1.5; }
+.recap ul { margin: 0; padding-left: 18px; }
+.recap .quote { background: var(--surface-gold); border-left: 3px solid var(--gold); padding: 10px 14px; font-weight: 600; color: var(--ink); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.recap .kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+.recap .kpi { background: var(--ink); color: var(--on-ink-soft); border-radius: var(--r-md); padding: 10px 14px; min-width: 120px; font-size: 13px; }
+.recap .kpi b { display: block; font: 800 24px/1.1 var(--display); color: var(--gold); }
+.recap .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-soft); }
+.pdf-mode .recap { box-shadow: none; padding: 0; }
+.share { display: grid; gap: 10px; }
+@media (min-width: 720px) { .share { grid-template-columns: repeat(3, 1fr); } }

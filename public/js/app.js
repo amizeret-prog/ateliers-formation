@@ -1,5 +1,6 @@
 import { h, esc, renderFields, summarize } from "./fields.js";
 import { api, slug } from "./api.js";
+import { downloadPdf, fileSlug } from "./pdf.js";
 
 const seg = location.pathname.split("/").filter(Boolean);
 const F = slug(seg[0] || "");
@@ -123,7 +124,9 @@ function viewHome() {
       ? `Vous travaillez sur le cas ${cfg.cas.nom}. Le contexte est rappelé dans chaque activité.`
       : `Vous travaillez sur ${profile.org || "votre organisation"}. Chaque activité reprend ce que vous avez produit dans les précédentes.`)),
     list,
-    h("div", { class: "actions", style: "margin-top:18px" }, h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon plan de communication (PDF)")))));
+    h("div", { class: "actions", style: "margin-top:18px" },
+      h("a", { class: "btn", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
+      h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon dossier complet")))));
 }
 
 // ---------- Activité ----------
@@ -215,6 +218,7 @@ function viewQuiz(act) {
           q.explain ? h("p", { class: "explain" }, q.explain) : null));
       });
     }
+    if (act.compareWith && cfg.recap) parts.push(h("p", { style: "margin-top:16px" }, h("a", { class: "btn", href: `/${F}/recap` }, "Voir et télécharger mon récapitulatif")));
     if (act.link && act.link.url) parts.push(h("p", { style: "margin-top:16px" }, h("a", { class: "btn", href: act.link.url, target: "_blank", rel: "noopener" }, act.link.label)));
     box.replaceChildren(...parts);
   };
@@ -273,18 +277,60 @@ function viewDossier() {
     localStorage.removeItem(cacheKey(profile)); localStorage.removeItem(PKEY); location.href = `/${F}`;
   } }, "Supprimer mes données");
   root.replaceChildren(header("Mon plan de communication"), h("main", {}, h("div", { class: "wrap" },
-    h("div", { class: "print-head" }, h("div", { class: "overline" }, cfg.org), h("h1", {}, cfg.title), h("p", {}, `${profile.pseudo} · ${profile.org || ""} · ${today}`)),
     h("div", { class: "card gold no-print" },
       h("p", {}, `Tout ce que vous avez produit pendant la formation, rassemblé${profile.org ? " pour " + profile.org : ""}. Pour l'enregistrer : bouton ci-dessous, puis « Enregistrer au format PDF ».`),
-      h("div", { class: "actions" }, h("button", { class: "btn", onclick: () => window.print() }, "Télécharger en PDF"), forget)),
-    cards.length ? cards : h("div", { class: "card" }, h("p", {}, "Rien pour l'instant : vos activités apparaîtront ici au fur et à mesure.")))));
+      h("div", { class: "actions" },
+        h("button", { class: "btn", onclick: async (e) => { e.target.disabled = true; e.target.textContent = "Préparation du PDF…"; try { await downloadPdf(document.getElementById("dossier-pdf"), `dossier-${fileSlug(profile.pseudo)}.pdf`); } finally { e.target.disabled = false; e.target.textContent = "Télécharger en PDF"; } } }, "Télécharger en PDF"),
+        cfg.recap ? h("a", { class: "btn ink", href: `/${F}/recap` }, "Mon récapitulatif d'une page") : null, forget)),
+    h("div", { id: "dossier-pdf" },
+      h("div", { class: "print-head", style: "display:block;margin-bottom:14px" }, h("div", { class: "overline" }, cfg.org), h("h2", {}, cfg.title), h("p", { class: "muted" }, `${profile.pseudo}${profile.org ? " · " + profile.org : ""} · ${today}`)),
+      cards.length ? cards : h("div", { class: "card" }, h("p", {}, "Rien pour l'instant : vos activités apparaîtront ici au fur et à mesure."))))));
+}
+
+// ---------- Récapitulatif d'une page ----------
+function viewRecap(prof, readOnly) {
+  const today = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const link = `${location.origin}/${F}/recap?s=${encodeURIComponent(prof.s)}&p=${encodeURIComponent(prof.p)}`;
+  const body = cfg.recap(doc.answers || {});
+  const sheet = h("article", { class: "recap", id: "recap-pdf" },
+    h("div", { class: "rhead" }, h("div", { class: "overline" }, cfg.org), h("h1", {}, "Mon plan de communication en une page"),
+      h("div", { class: "muted" }, `${prof.pseudo || ""}${prof.org ? " · " + prof.org : ""} · ${today}`)),
+    h("div", { html: body || "<p>Votre récapitulatif se remplira au fil des activités.</p>" }),
+    h("div", { class: "foot" }, `${cfg.title} · version en ligne : ${link.replace(/^https?:\/\//, "")}`));
+  const mail = () => {
+    const subject = `Mon plan de communication · ${cfg.title}`;
+    const text = `Bonjour,\n\nVoici mon récapitulatif de la formation « ${cfg.title} » :\n${link}\n\nLa page permet de le télécharger en PDF à tout moment.\n`;
+    location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  };
+  const copy = async (e) => {
+    try { await navigator.clipboard.writeText(link); e.target.textContent = "Lien copié ✓"; } catch { prompt("Votre lien personnel :", link); }
+  };
+  const pdfBtn = h("button", { class: "btn", onclick: async (e) => {
+    e.target.disabled = true; e.target.textContent = "Préparation du PDF…";
+    try { await downloadPdf(sheet, `plan-de-communication-${fileSlug(prof.pseudo)}.pdf`); } finally { e.target.disabled = false; e.target.textContent = "Télécharger le PDF"; }
+  } }, "Télécharger le PDF");
+  const share = h("div", { class: "card gold no-print" },
+    h("h3", {}, "Gardez-le avec vous"),
+    h("p", { class: "muted" }, "Trois façons de le retrouver après la formation. Le lien personnel reste valable 90 jours après votre dernière modification."),
+    h("div", { class: "share" }, pdfBtn,
+      h("button", { class: "btn ink", onclick: mail }, "M'envoyer par e-mail"),
+      h("button", { class: "btn ghost", onclick: copy }, "Copier mon lien personnel")));
+  root.replaceChildren(readOnly ? h("header", { class: "top" }, h("div", { class: "wrap" }, h("div", { class: "overline" }, cfg.org), h("h1", {}, "Récapitulatif"))) : header("Mon récapitulatif"),
+    h("main", {}, h("div", { class: "wrap" }, share, sheet)));
 }
 
 // ---------- Routeur ----------
 async function route() {
+  const qs = new URLSearchParams(location.search);
+  if (A === "recap" && qs.get("s") && qs.get("p") && cfg.recap) {
+    const prof = { s: slug(qs.get("s")), p: slug(qs.get("p")) };
+    try { const r = await api.get("dossier", { f: F, s: prof.s, p: prof.p }); doc = r.doc || { answers: {} }; } catch { doc = { answers: {} }; }
+    return viewRecap({ ...prof, pseudo: doc.pseudo || prof.p, org: doc.org }, true);
+  }
   if (!profile) return viewLogin();
   await loadDoc();
   if (A === "dossier") return viewDossier();
+  if (A === "recap" && cfg.recap) return viewRecap(profile, false);
   const act = cfg.activities.find((x) => x.id === A);
   if (!act) return viewHome();
   window.scrollTo(0, 0);
