@@ -42,6 +42,14 @@ const MOYENS = [
   "Shared · Publications LinkedIn", "Shared · Salariés ambassadeurs", "Shared · Communauté d'utilisateurs",
   "Owned · Site web, page dédiée", "Owned · Newsletter ou emailing", "Owned · Rencontres ou webinaires organisés par nous", "Owned · Supports internes (intranet, réunions d'équipe)",
 ];
+// Montants indicatifs (cas fictif) proposés à l'exercice 6, modifiables par le stagiaire.
+const MONTANTS = {
+  "Publicité en ligne ciblée": 60000, "Salon ou événement professionnel": 45000, "Partenariat avec un créateur de contenu": 25000,
+  "Relations presse": 30000, "Avis clients et bouche-à-oreille": 10000, "Intervention en conférence": 5000,
+  "Publications LinkedIn": 8000, "Salariés ambassadeurs": 12000, "Communauté d'utilisateurs": 15000,
+  "Site web, page dédiée": 35000, "Newsletter ou emailing": 8000, "Rencontres ou webinaires organisés par nous": 20000, "Supports internes (intranet, réunions d'équipe)": 10000,
+};
+const OBJECTIONS = ["C'est trop cher.", "La communication, ça ne se mesure pas.", "Faites juste une vidéo."];
 const sansFamille = (m) => String(m).replace(/^(Paid|Earned|Shared|Owned) · /, "").replace(/^Autre : /, "");
 
 function mendelow(rows, prio = []) {
@@ -304,47 +312,45 @@ export default {
       id: "ex6", num: "Exercice 6", module: "Module 6 · La présentation",
       title: "Arbitrer et négocier",
       objectif: "Arbitrer entre les outils de communication et identifier les arguments clés pour négocier le budget.",
-      consigne: "Le budget de votre plan est réduit de 30 %. Choisissez ce que vous gardez, reportez ou supprimez, préparez trois arguments, puis répondez aux objections de la direction financière.",
-      livrable: "Un arbitrage argumenté et vos réponses à trois objections.",
-      caseHint: "Budget initial envisagé : 410 000 €, soit 287 000 € après la coupe.",
+      consigne: "Le budget de votre plan est réduit de 30 %. Décidez du sort de chaque action, puis rédigez votre argument principal et votre réponse à une objection de la direction financière.",
+      livrable: "Un arbitrage chiffré, un argument et une réponse à une objection.",
+      caseHint: "Les montants proposés sont fictifs et indicatifs : gardez-les ou ajustez-les.",
       fields: [
-        { type: "rows", id: "lignes", label: "Vos actions et leur budget", hint: "Reprises de vos moyens retenus à l'étude de cas 5 : indiquez un montant pour chacune.", min: 3, max: 12, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
+        { type: "section", title: "1. L'arbitrage", text: "Vos actions sont reprises de l'étude de cas 5, avec un montant indicatif déjà rempli. Une seule décision par ligne : le calcul se fait tout seul." },
+        { type: "rows", id: "lignes", min: 3, max: 10, rowLabel: "Action", gridCols: 3, addLabel: "Ajouter une action",
           default: (dos) => {
             const seen = new Set();
             return (dos.ec5?.mix || []).flatMap((m) => [...(m?.moyens || []), ...(filled(m?.moyens_autre) ? [m.moyens_autre] : [])].map(sansFamille))
-              .filter((x) => filled(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).map((x) => ({ action: x }));
+              .filter((x) => filled(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()))
+              .map((x) => ({ action: x, montant: MONTANTS[x] ? String(MONTANTS[x]) : "" }));
           },
-          columns: [{ id: "action", label: "Action" }, { id: "montant", label: "Budget initial (€)", type: "number", min: 0 }, { id: "decision", label: "Décision", type: "select", options: ["Garder", "Réduire de moitié", "Reporter", "Supprimer"] }] },
+          columns: [{ id: "action", label: "Action" }, { id: "montant", label: "Budget (€)", type: "number", min: 0 }, { id: "decision", label: "Décision", type: "select", options: ["Garder", "Réduire de moitié", "Reporter", "Supprimer"] }] },
         { type: "live", id: "bilan", print: true, summaryLabel: "Arbitrage", render: (o) => {
           const L = (o.lignes || []).filter((r) => filled(r.action));
           const total = L.reduce((s, r) => s + n(r.montant), 0);
           const kept = L.reduce((s, r) => s + (r.decision === "Garder" ? n(r.montant) : r.decision === "Réduire de moitié" ? n(r.montant) / 2 : 0), 0);
           const rep = L.filter((r) => r.decision === "Reporter").reduce((s, r) => s + n(r.montant), 0);
-          const target = total * 0.7, ok = total > 0 && kept <= target + 0.5;
-          return `<div class="stat"><div class="s light"><b>${euros(total)}</b>Budget initial</div><div class="s light"><b>${euros(target)}</b>Plafond après −30 %</div>
-            <div class="s" style="${!total || ok ? "" : "background:#7A2E22"}"><b>${euros(kept)}</b>${!total ? "Gardé" : ok ? "Gardé : dans le plafond" : "Gardé : au-dessus du plafond"}</div><div class="s light"><b>${euros(rep)}</b>Reporté</div></div>`;
+          const target = total * 0.7, done = L.length > 0 && L.every((r) => r.decision), ok = total > 0 && kept <= target + 0.5;
+          const label = !total || !done ? "Gardé (décisions en cours)" : ok ? "Gardé : dans le plafond" : "Gardé : au-dessus du plafond";
+          return `<div class="stat" style="margin-bottom:22px"><div class="s light"><b>${euros(total)}</b>Budget initial</div><div class="s light"><b>${euros(target)}</b>Plafond après −30 %</div>
+            <div class="s" style="${done && total && !ok ? "background:#7A2E22" : ""}"><b>${euros(kept)}</b>${label}</div><div class="s light"><b>${euros(rep)}</b>Reporté</div></div>`;
         } },
-        { type: "group", id: "args", repeat: 3, itemTitle: "Argument", fields: [
-          { type: "textarea", id: "texte", label: "Votre argument", rows: 2 },
-          { type: "choice", id: "appui", label: "Sur quoi repose-t-il ?", options: ["Un objectif du plan", "Un risque, le coût de l'inaction", "Une préférence pour un outil"] },
-        ] },
-        { type: "section", title: "Face à la direction financière", text: "Trois objections classiques. Répondez à chacune en une ou deux phrases, en vous appuyant sur votre plan : objectifs, risques, chiffres." },
-        { type: "rows", id: "echanges", min: 3, max: 5, rowLabel: "Objection", gridCols: 1, addLabel: "Ajouter une objection",
-          default: () => [{ objection: "C'est trop cher." }, { objection: "La communication, ça ne se mesure pas." }, { objection: "Faites juste une vidéo." }],
-          columns: [{ id: "objection", label: "Objection" }, { id: "reponse", label: "Votre réponse", type: "textarea" }] },
+        { type: "section", title: "2. Votre argument principal", text: "Une ou deux phrases pour défendre votre arbitrage devant la direction." },
+        { type: "textarea", id: "argument", label: "Votre argument", rows: 2 },
+        { type: "choice", id: "appui", label: "Sur quoi repose-t-il ?", options: ["Un objectif du plan", "Un risque, le coût de l'inaction", "Une préférence pour un outil"], wallTitle: "Appui des arguments" },
+        { type: "section", title: "3. Face à la direction financière", text: "Choisissez une objection et répondez-y en une ou deux phrases, en vous appuyant sur votre plan : objectifs, risques, chiffres." },
+        { type: "choice", id: "objection", label: "L'objection", options: OBJECTIONS, wallTitle: "Objections choisies" },
+        { type: "textarea", id: "reponse", label: "Votre réponse", rows: 2 },
       ],
       checks: (d) => {
         const L = (d.lignes || []).filter((r) => filled(r.action));
         const total = L.reduce((s, r) => s + n(r.montant), 0);
         const kept = L.reduce((s, r) => s + (r.decision === "Garder" ? n(r.montant) : r.decision === "Réduire de moitié" ? n(r.montant) / 2 : 0), 0);
-        const A = (d.args || []).filter((a) => filled(a?.texte));
         return [
-          [total > 0 && L.every((r) => n(r.montant) > 0), "Chaque action a un budget"],
-          [L.length > 0 && L.every((r) => r.decision), "Une décision pour chaque action"],
-          [total > 0 && kept <= total * 0.7 + 0.5, "Le budget gardé respecte la coupe de 30 %"],
-          [A.length === 3, "Trois arguments rédigés"],
-          [A.length > 0 && A.every((a) => a.appui && a.appui !== "Une préférence pour un outil"), "Les arguments reposent sur des objectifs ou des risques, pas sur des préférences d'outils"],
-          [(d.echanges || []).filter((e) => filled(e.objection) && filled(e.reponse)).length >= 3, "Une réponse à chaque objection"],
+          [L.length > 0 && L.every((r) => n(r.montant) > 0 && r.decision), "Un montant et une décision pour chaque action"],
+          [total > 0 && L.every((r) => r.decision) && kept <= total * 0.7 + 0.5, "Le budget gardé respecte la coupe de 30 %"],
+          [filled(d.argument) && d.appui && d.appui !== "Une préférence pour un outil", "L'argument repose sur un objectif ou un risque, pas sur une préférence d'outil"],
+          [d.objection && filled(d.reponse), "Une réponse à une objection"],
         ];
       },
     },
