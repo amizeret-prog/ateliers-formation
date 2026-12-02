@@ -359,48 +359,54 @@ export default {
       id: "ec7", num: "Étude de cas 7", module: "Module 7 · La planification",
       title: "Indicateurs, calendrier et ressources",
       objectif: "Construire des indicateurs de performance et un calendrier d'actions, chiffrer les ressources.",
-      consigne: "Pour trois actions de votre plan : fiche action, rétroplanning jusqu'à la date clé, matrice RACI, budget par poste et un ratio coût et efficacité.",
-      livrable: "Un mini-plan opérationnel chiffré, prêt à être intégré au document final.",
+      consigne: "Prenez l'action la plus importante de votre plan et rendez-la opérationnelle : date clé, trois jalons, qui fait quoi, budget par poste, indicateur et ratio.",
+      livrable: "Une fiche action complète, chiffrée et datée, modèle pour toutes les autres.",
       caseHint: "Date clé du lancement : mars 2027.",
       fields: [
-        { type: "recall", title: "Vos actions gardées (exercice 6)", render: (dos) => {
-          const L = (dos.ex6?.lignes || []).filter((r) => filled(r.action) && (r.decision === "Garder" || r.decision === "Réduire de moitié"));
-          return L.length ? `<ul>${L.map((r) => `<li>${esc(r.action)}${r.montant ? " · " + euros(n(r.montant) * (r.decision === "Garder" ? 1 : 0.5)) : ""}</li>`).join("")}</ul>` : "";
+        { type: "section", title: "1. L'action", text: "Une seule action, la plus importante. Les autres suivront le même modèle." },
+        { type: "choice", id: "action", label: "L'action choisie", dynamic: true, other: true, wallTitle: "Actions choisies",
+          hint: "Parmi celles que vous avez gardées à l'exercice 6.",
+          options: (dos) => (dos.ex6?.lignes || []).filter((r) => filled(r.action) && (r.decision === "Garder" || r.decision === "Réduire de moitié")).map((r) => r.action),
+          emptyText: "Aucune action gardée à l'exercice 6 : précisez-la ci-dessous." },
+        { type: "text", id: "objectif", label: "Objectif et public visé", placeholder: "Ex. informer les 120 distributeurs avant l'annonce publique" },
+        { type: "date", id: "date", label: "Date clé" },
+
+        { type: "section", title: "2. Le rétroplanning", text: "Trois jalons, de la date clé vers aujourd'hui. Les tâches sont proposées : datez-les et nommez un propriétaire. Gardez 20 % de marge sur les tâches critiques." },
+        { type: "rows", id: "jalons", min: 3, max: 5, rowLabel: "Jalon", gridCols: 3, addLabel: "Ajouter un jalon",
+          default: () => [{ tache: "Validation du message et du budget par la direction" }, { tache: "Production des supports" }, { tache: "Répétition et dernière vérification" }],
+          columns: [{ id: "tache", label: "Tâche ou validation" }, { id: "date", label: "Date", type: "date" }, { id: "proprio", label: "Propriétaire" }] },
+
+        { type: "section", title: "3. Qui fait quoi, et combien" },
+        { type: "grid", id: "raci", label: "Matrice RACI", hint: "R réalise · A approuve et rend des comptes, un seul · C est consulté · I est informé.", corner: "Acteur", rows: RACI_ROLES, cols: ["Rôle"], cell: { type: "select", options: ["R", "A", "C", "I"], empty: "·" } },
+        { type: "live", id: "rappel", render: (o, dos) => {
+          const l = (dos.ex6?.lignes || []).find((r) => r.action === o.action);
+          if (!l || !n(l.montant)) return "";
+          const m = n(l.montant) * (l.decision === "Réduire de moitié" ? 0.5 : 1);
+          return `<p class="muted" style="margin:0 0 6px">Budget gardé pour cette action à l'exercice 6 : <b>${euros(m)}</b>. Répartissez-le entre les quatre postes.</p>`;
         } },
-        { type: "group", id: "actions", repeat: 3, itemTitle: "Action", fields: [
-          { type: "text", id: "titre", label: "Intitulé de l'action" },
-          { type: "text", id: "objectif", label: "Objectif et public" },
-          { type: "text", id: "message", label: "Message" },
-          { type: "textarea", id: "description", label: "Description", rows: 2 },
-          { type: "date", id: "date", label: "Date clé" },
-          { type: "rows", id: "jalons", label: "Rétroplanning", hint: "De la date clé vers aujourd'hui. Prévoyez 20 % de marge sur les tâches critiques.", min: 3, max: 6, rowLabel: "Jalon", gridCols: 3, addLabel: "Ajouter un jalon",
-            columns: [{ id: "tache", label: "Tâche ou validation" }, { id: "date", label: "Date", type: "date" }, { id: "proprio", label: "Propriétaire" }] },
-          { type: "grid", id: "raci", label: "Matrice RACI", hint: "R réalise · A approuve et rend des comptes · C est consulté · I est informé.", corner: "Acteur", rows: RACI_ROLES, cols: ["Rôle"], cell: { type: "select", options: ["R", "A", "C", "I"], empty: "·" } },
-          { type: "grid", id: "budget", label: "Budget par poste (€)", corner: "Poste", rows: ["Conception", "Production", "Diffusion", "Mesure"], cols: ["Montant"], cell: { type: "number", min: 0 } },
-          { type: "text", id: "indicateur", label: "Indicateur de performance", placeholder: "Ex. contacts transmis aux commerciaux sous 48 h" },
-          { type: "choice", id: "ratio", label: "Ratio coût et efficacité", options: ["Coût pour mille (CPM)", "Coût par contact utile", "Coût par participant", "Coût par contact qualifié", "Coût par retombée pertinente"] },
-          { type: "text", id: "ratioVal", label: "Valeur visée du ratio", placeholder: "Ex. 95 € par participant" },
-        ] },
-        { type: "live", id: "total", print: true, summaryLabel: "Budget total des trois actions", render: (o) => {
-          const tot = (o.actions || []).reduce((s, a) => s + Object.values(a?.budget || {}).reduce((t, x) => t + n(x?.Montant), 0), 0);
-          const mes = (o.actions || []).reduce((s, a) => s + n(a?.budget?.Mesure?.Montant), 0);
-          return `<div class="stat"><div class="s"><b>${euros(tot)}</b>Budget des trois actions</div><div class="s light"><b>${tot ? Math.round((mes / tot) * 100) : 0} %</b>Part consacrée à la mesure</div></div>`;
+        { type: "grid", id: "budget", label: "Budget par poste (€)", corner: "Poste", rows: ["Conception", "Production", "Diffusion", "Mesure"], cols: ["Montant"], cell: { type: "number", min: 0 } },
+        { type: "live", id: "total", print: true, summaryLabel: "Budget de l'action", render: (o) => {
+          const tot = Object.values(o.budget || {}).reduce((t, x) => t + n(x?.Montant), 0);
+          const mes = n(o.budget?.Mesure?.Montant);
+          return `<div class="stat" style="margin-bottom:18px"><div class="s"><b>${euros(tot)}</b>Budget de l'action</div><div class="s light"><b>${tot ? Math.round((mes / tot) * 100) : 0} %</b>Part consacrée à la mesure</div></div>`;
         } },
+
+        { type: "section", title: "4. Comment saurez-vous que ça a marché ?" },
+        { type: "text", id: "indicateur", label: "Indicateur de performance", placeholder: "Ex. part des distributeurs informés avant l'annonce publique" },
+        { type: "choice", id: "ratio", label: "Ratio coût et efficacité", cols: true, options: ["Coût pour mille (CPM)", "Coût par contact utile", "Coût par participant", "Coût par contact qualifié", "Coût par retombée pertinente"] },
+        { type: "text", id: "ratioVal", label: "Valeur visée", placeholder: "Ex. 95 € par participant" },
       ],
       checks: (d) => {
-        const res = [];
-        (d.actions || []).forEach((a, i) => {
-          if (!a) return;
-          const roles = Object.values(a.raci || {}).map((x) => x?.["Rôle"]);
-          const nA = roles.filter((r) => r === "A").length;
-          const J = (a.jalons || []).filter((j) => filled(j.tache));
-          res.push([filled(a.titre) && filled(a.date), `Action ${i + 1} : intitulé et date clé`]);
-          res.push([nA === 1 && roles.includes("R"), `Action ${i + 1} : un seul A${nA > 1 ? ` (${nA} actuellement)` : ""} et au moins un R`]);
-          res.push([J.length >= 3 && J.every((j) => j.date && j.proprio), `Action ${i + 1} : trois jalons datés, chacun avec un propriétaire`]);
-          res.push([n(a.budget?.Mesure?.Montant) > 0, `Action ${i + 1} : un poste de mesure au budget`]);
-          res.push([filled(a.indicateur) && a.ratio, `Action ${i + 1} : un indicateur et un ratio`]);
-        });
-        return res;
+        const roles = Object.values(d.raci || {}).map((x) => x?.["Rôle"]);
+        const nA = roles.filter((r) => r === "A").length;
+        const J = (d.jalons || []).filter((j) => filled(j.tache));
+        return [
+          [(filled(d.action) || filled(d.action_autre)) && filled(d.date), "Une action et une date clé"],
+          [J.length >= 3 && J.every((j) => j.date && filled(j.proprio)), "Trois jalons datés, chacun avec un propriétaire"],
+          [nA === 1 && roles.includes("R"), `Un seul A${nA > 1 ? ` (${nA} actuellement)` : ""} et au moins un R`],
+          [n(d.budget?.Mesure?.Montant) > 0, "Un poste de mesure au budget"],
+          [filled(d.indicateur) && d.ratio, "Un indicateur et un ratio"],
+        ];
       },
     },
 
@@ -418,7 +424,7 @@ export default {
           const st = (o.existe || []).includes(x) ? "✓ En place" : (o.priorites || []).includes(x) ? "★ Prioritaire" : "À prévoir";
           return `<tr><td>${esc(x)}</td><td><b>${st}</b></td></tr>`; }).join("")}</table>` },
         { type: "section", title: "Scénario de repli", text: "Pour l'action la plus critique de votre plan." },
-        { type: "text", id: "action", label: "Action la plus critique", default: (dos) => dos.ec7?.actions?.[0]?.titre },
+        { type: "text", id: "action", label: "Action la plus critique", default: (dos) => dos.ec7?.action || dos.ec7?.action_autre },
         { type: "choice", id: "alea", label: "Famille d'aléa", options: ALEAS, cols: true },
         { type: "text", id: "signal", label: "Signal déclencheur", placeholder: "Ex. coupe budgétaire annoncée en comité de direction" },
         { type: "textarea", id: "reponse", label: "Réponse prévue", rows: 3 },
