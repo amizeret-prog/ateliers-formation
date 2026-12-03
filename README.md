@@ -16,7 +16,7 @@ Activités en ligne pour les formations d'Aurélien Mizeret : les participants c
 
 - **Front** : HTML, CSS et JavaScript sans compilation, dans `public/`.
 - **Données** : fonctions Netlify (`netlify/functions/api.mjs`) et Netlify Blobs. Un dossier par participant et par session.
-- **Vue formateur** : protégée par la variable d’environnement `ANIM_KEY` (à définir dans Netlify). Elle propose une synthèse de session en PDF, un export Excel des réponses et les liens des récapitulatifs.
+- **Vue formateur** : accessible avec le seul code de session. Pour la protéger par un mot de passe, définir la variable d’environnement `ANIM_KEY` dans Netlify. Elle propose une synthèse de session en PDF, un export Excel des réponses et les liens des récapitulatifs.
 - **Récapitulatif participant** : `/plan-com/recap`, une page qui se télécharge en PDF, s’envoie par e-mail ou se rouvre par un lien personnel.
 - **Purge** : `netlify/functions/purge.mjs` supprime chaque nuit les dossiers inactifs depuis 90 jours.
 
@@ -30,7 +30,7 @@ Copier `public/formations/plan-com.js` sous un autre nom, par exemple `assertivi
 node tools/dev-server.mjs
 ```
 
-Puis http://localhost:8888/plan-com (clé formateur locale : `test`).
+Puis http://localhost:8888/plan-com (sans clé formateur, sauf si `ANIM_KEY` est définie).
 
 ## Outil « Mon plan de communication »
 

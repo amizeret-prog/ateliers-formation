@@ -38,7 +38,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname.startsWith("/api/")) {
     const body = req.method === "POST" ? await new Promise((r) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => r(b)); }) : undefined;
-    const r = await handle(new Request(url, { method: req.method, body }), store, { ANIM_KEY: process.env.ANIM_KEY || "test" });
+    const r = await handle(new Request(url, { method: req.method, body }), store, { ANIM_KEY: process.env.ANIM_KEY });
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(await r.text());
   }

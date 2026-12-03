@@ -38,14 +38,15 @@ let participants = [], current = conf.act || "_overview", hideNames = false, tim
 function setup(msg) {
   const s = h("input", { type: "text", placeholder: "Ex. ESC1203", value: conf.s || "" });
   const k = h("input", { type: "password", placeholder: "Clé formateur", value: conf.k || "" });
+  const keyField = h("div", { class: "field" + (msg && /clé/i.test(msg) ? "" : " hidden") }, h("label", {}, "Clé formateur"), k);
   const form = h("form", { class: "card" },
     h("h2", {}, "Ouvrir une session"),
     h("p", {}, "Choisissez un code court et donnez-le dans le chat de la visio : les participants le saisissent une fois, puis toutes les activités s'y rattachent. Un nouveau code par session."),
     msg ? h("p", { class: "notice" }, msg) : null,
     h("div", { class: "field" }, h("label", {}, "Code de session"), s),
-    h("div", { class: "field" }, h("label", {}, "Clé formateur"), k),
+    keyField,
     h("button", { class: "btn" }, "Ouvrir le tableau de bord"));
-  form.addEventListener("submit", (e) => { e.preventDefault(); conf.s = slug(s.value); conf.k = k.value; saveConf(); start(); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); conf.s = slug(s.value); conf.k = k.value; if (!conf.s) return; saveConf(); start(); });
   root.replaceChildren(top(), h("main", {}, h("div", { class: "wrap" }, form)));
 }
 
@@ -262,4 +263,4 @@ function start() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && loop) refresh(); });
 
-conf.s && conf.k ? start() : setup();
+conf.s ? start() : setup();

@@ -65,9 +65,9 @@ export async function handle(req, store, env = {}) {
     if (route === "wall" && req.method === "GET") {
       const id = ids({ ...q, p: "x" });
       if (!id) return json({ error: "Paramètres invalides" }, 400);
+      // Clé formateur facultative : vérifiée seulement si la variable ANIM_KEY est définie dans Netlify.
       const expected = env.ANIM_KEY;
-      if (!expected) return json({ error: "Clé formateur non configurée sur le serveur (variable ANIM_KEY)" }, 503);
-      if (q.k !== expected) return json({ error: "Clé formateur incorrecte" }, 403);
+      if (expected && q.k !== expected) return json({ error: "Clé formateur incorrecte", needKey: true }, 403);
       const { blobs } = await store.list({ prefix: `${id.f}/${id.s}/` });
       const docs = await Promise.all(
         blobs.map(async (b) => {
