@@ -84,6 +84,7 @@ function viewLogin() {
         await api.post("save", { f: F, s: code, p: pid, pseudo: profile.pseudo, org: profile.org, cas: profile.cas });
       }
       saveProfile(profile);
+      if (new URLSearchParams(location.search).get("next") === "mon-plan") { location.href = `/${F}/mon-plan`; return; }
       route();
     } catch (x) {
       err.textContent = "Connexion impossible pour l'instant. Vérifiez le réseau puis réessayez.";

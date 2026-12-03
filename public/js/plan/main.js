@@ -90,7 +90,10 @@ function stepper(checks) {
 }
 
 function importBanner() {
-  if (!profile || !hasTraining(training)) return null;
+  if (!profile) return h("div", { class: "card gold" },
+    h("p", { style: "margin:0 0 10px" }, "Vous suivez la formation, ou vous avez commencé votre plan sur un autre appareil ? Connectez-vous avec votre code de session et votre pseudo : vous retrouverez votre plan et vos réponses."),
+    h("a", { class: "btn small", href: `/${F}/?next=mon-plan` }, "Me connecter"));
+  if (!hasTraining(training)) return null;
   return h("div", { class: "card gold" },
     h("p", { style: "margin:0 0 10px" }, isEmpty()
       ? `Vous avez déjà travaillé pendant la formation${profile.cas && cfg ? " sur le cas " + cfg.cas.nom : ""}. Reprenez vos réponses pour démarrer avec un plan déjà rempli.`
