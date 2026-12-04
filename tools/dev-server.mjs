@@ -30,6 +30,7 @@ function resolve(urlPath) {
   const seg = urlPath.split("/").filter(Boolean);
   if (seg[0] === "anim" && seg.length === 2) return path.join(pub, "anim.html");
   if (seg[1] === "mon-plan") return path.join(pub, "plan.html");
+  if (seg[1] === "ma-marque") return path.join(pub, "marque.html");
   if (seg.length >= 1 && seg.length <= 2) return path.join(pub, "app.html");
   return null;
 }

@@ -15,6 +15,9 @@ try {
   throw e;
 }
 document.title = cfg.title;
+const DOC = cfg.docTitle || "Mon plan de communication";
+const TOOL = cfg.tool || { href: "mon-plan", label: "Construire mon vrai plan de communication" };
+const docSlug = DOC.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(mon|ma|mes) /, "").replace(/[^a-z0-9]+/g, "-");
 
 const PKEY = `af:${F}`;
 const loadProfile = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || null; } catch { return null; } };
@@ -56,12 +59,12 @@ function viewLogin() {
     r.addEventListener("change", () => { st.cas = val === "cas"; orgInput.closest("div").classList.toggle("hidden", st.cas); });
     return h("label", { class: "opt" }, r, h("span", {}, label));
   };
-  const s = h("input", { type: "text", placeholder: "Ex. ESC1203", autocapitalize: "characters", autocomplete: "off" });
+  const s = h("input", { type: "text", placeholder: cfg.sessionExample || "Ex. ESC1203", autocapitalize: "characters", autocomplete: "off" });
   const p = h("input", { type: "text", placeholder: "Prénom + initiale, ex. Julie M.", autocomplete: "given-name" });
   const go = h("button", { class: "btn", type: "submit" }, "Commencer");
   const form = h("form", { class: "card" },
     h("h2", {}, "Bienvenue"),
-    h("p", {}, "Vos réponses sont enregistrées au fil de l'eau. Elles composent, activité après activité, votre propre plan de communication, téléchargeable à la fin."),
+    h("p", {}, cfg.welcome || "Vos réponses sont enregistrées au fil de l'eau. Elles composent, activité après activité, votre propre plan de communication, téléchargeable à la fin."),
     h("div", { class: "field" }, h("label", {}, "Code de session"), h("p", { class: "hint" }, "Le formateur le donne dans le chat de la visio."), s),
     h("div", { class: "field" }, h("label", {}, "Votre pseudo"), h("p", { class: "hint" }, "Gardez le même sur tous vos appareils pour retrouver vos réponses."), p),
     h("div", { class: "field" }, h("div", { class: "label" }, "Vous travaillez sur"), h("div", { class: "opts" },
@@ -84,7 +87,7 @@ function viewLogin() {
         await api.post("save", { f: F, s: code, p: pid, pseudo: profile.pseudo, org: profile.org, cas: profile.cas });
       }
       saveProfile(profile);
-      if (new URLSearchParams(location.search).get("next") === "mon-plan") { location.href = `/${F}/mon-plan`; return; }
+      const nx = new URLSearchParams(location.search).get("next"); if (nx && /^[a-z0-9-]+$/.test(nx)) { location.href = `/${F}/${nx}`; return; }
       route();
     } catch (x) {
       err.textContent = "Connexion impossible pour l'instant. Vérifiez le réseau puis réessayez.";
@@ -126,7 +129,7 @@ function viewHome() {
       : `Vous travaillez sur ${profile.org || "votre organisation"}. Chaque activité reprend ce que vous avez produit dans les précédentes.`)),
     list,
     h("div", { class: "actions", style: "margin-top:18px" },
-      h("a", { class: "btn", href: `/${F}/mon-plan` }, "Construire mon vrai plan de communication"),
+      h("a", { class: "btn", href: `/${F}/${TOOL.href}` }, TOOL.label),
       h("a", { class: "btn ghost", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
       h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon dossier complet")))));
 }
@@ -220,7 +223,7 @@ function viewQuiz(act) {
           q.explain ? h("p", { class: "explain" }, q.explain) : null));
       });
     }
-    if (act.compareWith && cfg.recap) parts.push(h("div", { class: "actions", style: "margin-top:16px" }, h("a", { class: "btn", href: `/${F}/recap` }, "Voir et télécharger mon récapitulatif"), h("a", { class: "btn ink", href: `/${F}/mon-plan` }, "Construire mon vrai plan de communication")));
+    if (act.compareWith && cfg.recap) parts.push(h("div", { class: "actions", style: "margin-top:16px" }, h("a", { class: "btn", href: `/${F}/recap` }, "Voir et télécharger mon récapitulatif"), h("a", { class: "btn ink", href: `/${F}/${TOOL.href}` }, TOOL.label)));
     if (act.link && act.link.url) parts.push(h("p", { style: "margin-top:16px" }, h("a", { class: "btn", href: act.link.url, target: "_blank", rel: "noopener" }, act.link.label)));
     box.replaceChildren(...parts);
   };
@@ -278,7 +281,7 @@ function viewDossier() {
     try { await api.post("forget", { f: F, s: profile.s, p: profile.p }); } catch {}
     localStorage.removeItem(cacheKey(profile)); localStorage.removeItem(PKEY); location.href = `/${F}`;
   } }, "Supprimer mes données");
-  root.replaceChildren(header("Mon plan de communication"), h("main", {}, h("div", { class: "wrap" },
+  root.replaceChildren(header(DOC), h("main", {}, h("div", { class: "wrap" },
     h("div", { class: "card gold no-print" },
       h("p", {}, `Tout ce que vous avez produit pendant la formation, rassemblé${profile.org ? " pour " + profile.org : ""}. Pour l'enregistrer : bouton ci-dessous, puis « Enregistrer au format PDF ».`),
       h("div", { class: "actions" },
@@ -295,12 +298,12 @@ function viewRecap(prof, readOnly) {
   const link = `${location.origin}/${F}/recap?s=${encodeURIComponent(prof.s)}&p=${encodeURIComponent(prof.p)}`;
   const body = cfg.recap(doc.answers || {});
   const sheet = h("article", { class: "recap", id: "recap-pdf" },
-    h("div", { class: "rhead" }, h("div", { class: "overline" }, cfg.org), h("h1", {}, "Mon plan de communication en une page"),
+    h("div", { class: "rhead" }, h("div", { class: "overline" }, cfg.org), h("h1", {}, `${DOC} en une page`),
       h("div", { class: "muted" }, `${prof.pseudo || ""}${prof.org ? " · " + prof.org : ""} · ${today}`)),
     h("div", { html: body || "<p>Votre récapitulatif se remplira au fil des activités.</p>" }),
     h("div", { class: "foot" }, `${cfg.title} · version en ligne : ${link.replace(/^https?:\/\//, "")}`));
   const mail = () => {
-    const subject = `Mon plan de communication · ${cfg.title}`;
+    const subject = `${DOC} · ${cfg.title}`;
     const text = `Bonjour,\n\nVoici mon récapitulatif de la formation « ${cfg.title} » :\n${link}\n\nLa page permet de le télécharger en PDF à tout moment.\n`;
     location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   };
@@ -309,12 +312,12 @@ function viewRecap(prof, readOnly) {
   };
   const pdfBtn = h("button", { class: "btn", onclick: async (e) => {
     e.target.disabled = true; e.target.textContent = "Préparation du PDF…";
-    try { await downloadPdf(sheet, `plan-de-communication-${fileSlug(prof.pseudo)}.pdf`); } finally { e.target.disabled = false; e.target.textContent = "Télécharger le PDF"; }
+    try { await downloadPdf(sheet, `${docSlug}-${fileSlug(prof.pseudo)}.pdf`); } finally { e.target.disabled = false; e.target.textContent = "Télécharger le PDF"; }
   } }, "Télécharger le PDF");
   const share = h("div", { class: "card gold no-print" },
     h("h3", {}, "Gardez-le avec vous"),
     h("p", { class: "muted" }, "Trois façons de le retrouver après la formation. Le lien personnel reste valable 90 jours après votre dernière modification."),
-      readOnly ? null : h("p", { style: "margin:0 0 12px" }, h("a", { href: `/${F}/mon-plan` }, "Étape suivante : construire votre vrai plan de communication, exportable en Word, Excel et PDF →")),
+      readOnly ? null : h("p", { style: "margin:0 0 12px" }, h("a", { href: `/${F}/${TOOL.href}` }, `Étape suivante : ${TOOL.label.charAt(0).toLowerCase() + TOOL.label.slice(1)}, exportable en Word, Excel et PDF →`)),
     h("div", { class: "share" }, pdfBtn,
       h("button", { class: "btn ink", onclick: mail }, "M'envoyer par e-mail"),
       h("button", { class: "btn ghost", onclick: copy }, "Copier mon lien personnel")));

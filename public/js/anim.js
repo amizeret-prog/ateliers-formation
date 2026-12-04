@@ -37,7 +37,7 @@ let participants = [], current = conf.act || "_overview", hideNames = false, tim
 
 function setup(msg) {
   stopLoop();
-  const s = h("input", { type: "text", placeholder: "Ex. ESC1203", value: conf.s || "" });
+  const s = h("input", { type: "text", placeholder: cfg.sessionExample || "Ex. ESC1203", value: conf.s || "" });
   const k = h("input", { type: "password", placeholder: "Clé formateur", value: conf.k || "" });
   const keyField = h("div", { class: "field" + (msg && /clé/i.test(msg) ? "" : " hidden") }, h("label", {}, "Clé formateur"), k);
   const form = h("form", { class: "card" },
@@ -217,8 +217,8 @@ function synthese() {
     h("div", { class: "stat" },
       h("div", { class: "s" }, h("b", {}, String(participants.length)), "Participants"),
       h("div", { class: "s" }, h("b", {}, Math.round(completion * 100) + " %"), "Activités réalisées"),
-      before.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(before)) + "/12"), "Test de début") : null,
-      after.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(after)) + "/12"), "Test de fin") : null,
+      before.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(before)) + "/" + quizLen(first)), "Test de début") : null,
+      after.length ? h("div", { class: "s light" }, h("b", {}, fmt(mean(after)) + "/" + quizLen(last)), "Test de fin") : null,
       before.length && after.length ? h("div", { class: "s light" }, h("b", {}, (mean(after) - mean(before) >= 0 ? "+" : "") + fmt(mean(after) - mean(before))), "Progression moyenne") : null)));
   const ref = after.length ? last : before.length ? first : null;
   if (ref) {

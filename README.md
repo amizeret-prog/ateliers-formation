@@ -11,6 +11,8 @@ Activités en ligne pour les formations d'Aurélien Mizeret : les participants c
 | Dossier du participant (PDF) | `/plan-com/dossier` |
 | Vue formateur à partager à l’écran | `/anim/plan-com` |
 | Outil « Mon plan de communication » | `/plan-com/mon-plan` |
+| Formation marque employeur (ORSYS DME) | `/dme`, vue formateur `/anim/dme` |
+| Outil « Ma stratégie de marque employeur » | `/dme/ma-marque` |
 
 ## Fonctionnement
 
@@ -41,3 +43,9 @@ Puis http://localhost:8888/plan-com (sans clé formateur, sauf si `ANIM_KEY` est
 - **PDF** de l’aperçu.
 
 Il reprend les réponses de la formation quand le stagiaire est connecté, et fonctionne aussi seul (sauvegarde dans le navigateur, export et import en .json). Code : `public/js/plan/`.
+
+## Formation « Marque employeur » (ORSYS DME)
+
+`public/formations/dme.js` : test de positionnement, cinq ateliers individuels (persona et parcours candidat, kit d'enquête et fenêtre de l'employeur, plateforme et crash-test, offre d'emploi avec critique par IA et contrôle de conformité, tableau de bord), plan à 90 jours, test de fin. Options de configuration utilisées par l'application : `docTitle`, `sessionExample`, `welcome`, `tool`.
+
+Outil associé `/dme/ma-marque` (code : `public/js/me/`) : six étapes, reprise des réponses de la formation, exports Word, Excel de pilotage et PDF aux couleurs de l'organisation.
