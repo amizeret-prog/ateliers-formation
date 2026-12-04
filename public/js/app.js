@@ -188,7 +188,7 @@ function viewActivity(act) {
   paintChecks();
 
   const dock = h("div", { class: "dock" }, h("div", { class: "wrap" }, state, h("div", { class: "actions" },
-    h("button", { class: "btn ink small", onclick: async () => { await save(); toast("Envoyé au formateur"); } }, "Envoyer"),
+    h("button", { class: "btn ink small", onclick: async () => { await save(); toast("Enregistré : visible dans le tableau de bord du formateur"); } }, "Enregistrer"),
     next ? h("a", { class: "btn small", href: `/${F}/${next.id}`, onclick: async (e) => { e.preventDefault(); await save(); location.href = `/${F}/${next.id}`; } }, "Suivant →")
          : h("a", { class: "btn small", href: `/${F}/dossier` }, "Mon dossier →"))));
 

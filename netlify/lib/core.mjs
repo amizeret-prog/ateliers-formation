@@ -68,7 +68,10 @@ export async function handle(req, store, env = {}) {
       // Clé formateur facultative : vérifiée seulement si la variable ANIM_KEY est définie dans Netlify.
       const expected = env.ANIM_KEY;
       if (expected && q.k !== expected) return json({ error: "Clé formateur incorrecte", needKey: true }, 403);
-      const { blobs } = await store.list({ prefix: `${id.f}/${id.s}/` });
+      // « ESC 1203 », « esc-1203 » et « ESC1203 » désignent la même session : on regroupe les variantes.
+      const flat = (x) => x.replace(/-/g, "");
+      const all = (await store.list({ prefix: `${id.f}/` })).blobs;
+      const blobs = all.filter((b) => flat(b.key.split("/")[1]) === flat(id.s));
       const docs = await Promise.all(
         blobs.map(async (b) => {
           const d = await store.get(b.key, { type: "json" });
@@ -76,6 +79,18 @@ export async function handle(req, store, env = {}) {
         })
       );
       return json({ participants: docs.filter(Boolean) });
+    }
+
+    // Liste des codes de session qui ont reçu des réponses, pour retrouver la bonne session côté formateur.
+    if (route === "sessions" && req.method === "GET") {
+      const f = slug(q.f);
+      if (!ID.test(f)) return json({ error: "Paramètres invalides" }, 400);
+      const expected = env.ANIM_KEY;
+      if (expected && q.k !== expected) return json({ error: "Clé formateur incorrecte", needKey: true }, 403);
+      const { blobs } = await store.list({ prefix: `${f}/` });
+      const counts = {};
+      for (const b of blobs) { const s = b.key.split("/")[1].replace(/-/g, ""); counts[s] = (counts[s] || 0) + 1; }
+      return json({ sessions: Object.entries(counts).map(([code, n]) => ({ code, n })) });
     }
 
     if (route === "forget" && req.method === "POST") {

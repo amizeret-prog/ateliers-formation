@@ -36,6 +36,7 @@ const saveConf = () => localStorage.setItem(KEY, JSON.stringify(conf));
 let participants = [], current = conf.act || "_overview", hideNames = false, timerEnd = null, last = null;
 
 function setup(msg) {
+  stopLoop();
   const s = h("input", { type: "text", placeholder: "Ex. ESC1203", value: conf.s || "" });
   const k = h("input", { type: "password", placeholder: "Clé formateur", value: conf.k || "" });
   const keyField = h("div", { class: "field" + (msg && /clé/i.test(msg) ? "" : " hidden") }, h("label", {}, "Clé formateur"), k);
@@ -46,6 +47,13 @@ function setup(msg) {
     h("div", { class: "field" }, h("label", {}, "Code de session"), s),
     keyField,
     h("button", { class: "btn" }, "Ouvrir le tableau de bord"));
+  const list = h("div", { class: "field" });
+  api.get("sessions", { f: F, k: conf.k || "" }).then((r) => {
+    if (!r.sessions.length) { list.append(h("p", { class: "muted" }, "Aucune réponse reçue pour l'instant, sur aucune session.")); return; }
+    list.append(h("div", { class: "label" }, "Sessions qui ont déjà reçu des réponses"),
+      h("div", { class: "actions" }, ...r.sessions.map((x) => h("button", { type: "button", class: "btn ghost small", onclick: () => { conf.s = x.code; saveConf(); start(); } }, `${x.code.toUpperCase()} · ${x.n} participant${x.n > 1 ? "s" : ""}`))));
+  }).catch(() => {});
+  form.insertBefore(list, form.querySelector("button"));
   form.addEventListener("submit", (e) => { e.preventDefault(); conf.s = slug(s.value); conf.k = k.value; if (!conf.s) return; saveConf(); start(); });
   root.replaceChildren(top(), h("main", {}, h("div", { class: "wrap" }, form)));
 }
@@ -128,6 +136,9 @@ function overview() {
     const done = participants.filter((p) => p.answers?.[a.id]?.done);
     return h("div", { class: "s" }, h("b", {}, done.length ? fmt(mean(done.map((p) => p.answers[a.id].score))) + "/" + quizLen(a) : "·"), `${a.title} (${done.length})`);
   });
+  if (!participants.length) return [h("div", { class: "card" }, h("h2", {}, `Aucune réponse pour la session ${conf.s.toUpperCase()}`),
+    h("p", {}, "Vérifiez que c'est bien le code donné aux stagiaires. Les sessions qui ont reçu des réponses apparaissent sur l'écran d'accueil."),
+    h("button", { class: "btn", onclick: () => setup() }, "Voir les sessions"))];
   return [h("div", { class: "card" }, h("h2", {}, `${participants.length} participant${participants.length > 1 ? "s" : ""}`), h("div", { class: "stat" }, ...quizCards)),
     h("div", { class: "card scroll-x" }, t)];
 }
