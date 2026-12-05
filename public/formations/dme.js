@@ -254,7 +254,7 @@ export default {
       id: "at1", num: "Exercice 1", module: "Module 1 · Les enjeux",
       title: "Dans la tête de nos candidats",
       objectif: "Analyser les comportements et attentes des candidats visés, leur perception des employeurs et leurs pratiques de recherche d'emploi.",
-      consigne: "Environ 15 minutes, seul. Choisissez un poste difficile à pourvoir, esquissez le persona en trois réponses courtes dont vous notez la source, puis repérez où votre parcours candidat casse.",
+      consigne: "Environ 15 minutes, seul. Choisissez un poste difficile à pourvoir. Répondez à trois des six questions du persona (1, 4 et 6) en notant d'où vient chaque information, puis évaluez les six étapes du parcours candidat.",
       livrable: "Un persona sourcé et deux points de rupture du parcours à corriger.",
       caseHint: "Poste suggéré : technicien de maintenance en traitement de l'air à Valenciennes. 19 postes ouverts, 75 jours de délai moyen.",
       fields: [
@@ -309,7 +309,7 @@ export default {
       id: "at2", num: "Exercice 2", module: "Module 2 · Le positionnement",
       title: "Construire son outil d'investigation",
       objectif: "Construire un outil permettant de cerner son image de marque employeur, en interne et en externe.",
-      consigne: "Environ 20 minutes, seul. Choisissez deux sources d'écoute, une interne et une externe. Gardez les trois questions proposées qui vous servent le plus, ajustez-les si besoin, puis placez vos premiers constats dans la fenêtre de l'employeur.",
+      consigne: "Environ 20 minutes, seul. Choisissez deux sources d'écoute, une interne et une externe. Gardez ou ajustez les trois questions proposées pour chacune, puis placez vos premiers constats dans la fenêtre de l'employeur.",
       livrable: "Un kit d'enquête prêt à déployer et une première fenêtre de l'employeur.",
       caseHint: "Chez Valmont, l'école interne de six mois est un atout caché ; le « management à l'ancienne » cité dans les avis est un angle mort.",
       fields: [
@@ -404,7 +404,7 @@ export default {
       id: "at4", num: "Exercice 4", module: "Module 4 · La mise en œuvre",
       title: "Rédiger une offre d'emploi",
       objectif: "Rédiger une offre d'emploi cohérente avec votre plateforme, conforme et attractive pour la cible visée.",
-      consigne: "Environ 20 minutes, seul. Reprenez votre poste fantôme et rédigez l'offre en cinq blocs courts, fourchette de salaire comprise. Faites-la critiquer par une IA avec le prompt fourni, puis notez les deux corrections que vous retenez.",
+      consigne: "Environ 20 minutes, seul. Reprenez votre poste fantôme et rédigez l'essentiel des sept blocs en cinq blocs courts, fourchette de salaire comprise. Faites-la critiquer par une IA avec le prompt fourni, puis notez les deux corrections que vous retenez.",
       livrable: "Une offre publiable, sa version critiquée et la liste des corrections retenues.",
       caseHint: "Rappel : les salaires ne sont affichés dans aucune offre Valmont, et le délai moyen de recrutement d'un technicien est de 75 jours.",
       fields: [
