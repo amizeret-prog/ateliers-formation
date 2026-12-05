@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2F2933">
+<title>Auditer ce que les IA disent de votre entreprise</title>
+<link rel="preload" href="/fonts/Epilogue-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Quicksand-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232F2933'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C7AB5A'/%3E%3C/svg%3E">
+<style>
+  .ai-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .ai-steps li { counter-increment: s; position: relative; padding-left: 44px; }
+  .ai-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--gold); font: 800 15px/30px var(--display); text-align: center; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 720px) { .grid3 { grid-template-columns: 1fr; } }
+  .prompt { white-space: pre-wrap; background: var(--ink-deep); color: var(--on-ink); border-radius: var(--r-sm); padding: 18px; font: 500 15px/1.6 var(--body); margin: 0 0 14px; max-height: 520px; overflow: auto; }
+  .prompt mark { background: transparent; color: var(--gold); font-weight: 700; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ai-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  .two ul { margin: 6px 0 0; padding-left: 20px; }
+  .tag { display: inline-block; font: 700 12px/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar"><a id="back" href="/dme" style="text-decoration:none;font-weight:700">← Mes activités</a><span class="chip gold">Outil</span></div>
+    <div class="overline">Marque employeur · Module 2 · Le positionnement</div>
+    <h1>Ce que les IA disent de votre entreprise</h1>
+    <p style="margin:4px 0 0">Un prompt prêt à l'emploi pour voir ce qu'un assistant raconte à vos candidats, sur quelles sources il s'appuie, et lesquelles sont dépassées.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="card">
+    <h2>La méthode en cinq gestes</h2>
+    <ol class="ai-steps">
+      <li><strong>Remplissez</strong> les trois champs ci-dessous : le prompt se met à jour.</li>
+      <li><strong>Activez la recherche web</strong> dans votre assistant. Sans elle, il répond de mémoire, avec des informations anciennes.</li>
+      <li><strong>Lancez le même prompt dans trois assistants</strong> (ChatGPT, Copilot, Gemini, Claude…), de préférence en navigation privée.</li>
+      <li><strong>Comparez</strong> : les écarts entre assistants sont souvent plus parlants que chaque réponse.</li>
+      <li><strong>Recommencez chaque trimestre</strong> avec les mêmes questions pour suivre l'évolution.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Votre entreprise</h2>
+    <div class="grid3">
+      <div class="field"><label for="org">Entreprise</label><input type="text" id="org" placeholder="Ex. Transports Delmotte"></div>
+      <div class="field"><label for="poste">Poste visé</label><input type="text" id="poste" placeholder="Ex. technicien de maintenance"></div>
+      <div class="field"><label for="ville">Ville ou région</label><input type="text" id="ville" placeholder="Ex. Valenciennes"></div>
+    </div>
+    <p class="hint" style="margin:0">Les champs restent sur cet appareil. Rien n'est envoyé.</p>
+  </div>
+
+  <div class="card">
+    <div class="tag">Prompt 1</div>
+    <h2>L'audit</h2>
+    <p class="muted">Ce que l'assistant dirait à un candidat, avec ses sources, leurs dates et ses angles morts.</p>
+    <pre class="prompt" id="p1"></pre>
+    <div class="row-btns"><button class="btn" data-copy="p1">Copier le prompt</button><span class="muted" id="m1"></span></div>
+    <div class="ai-links">
+      <a class="btn ghost small" href="https://chatgpt.com/" target="_blank" rel="noopener">Ouvrir ChatGPT</a>
+      <a class="btn ghost small" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Ouvrir Copilot</a>
+      <a class="btn ghost small" href="https://gemini.google.com/" target="_blank" rel="noopener">Ouvrir Gemini</a>
+      <a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">Prompt 2 · dans la même conversation</div>
+    <h2>Le plan de correction</h2>
+    <p class="muted">À coller juste après la réponse au prompt 1 : il transforme le constat en actions.</p>
+    <pre class="prompt" id="p2"></pre>
+    <div class="row-btns"><button class="btn" data-copy="p2">Copier le prompt</button><span class="muted" id="m2"></span></div>
+  </div>
+
+  <div class="two">
+    <div class="card gold">
+      <h3>Ce que l'outil permet</h3>
+      <ul>
+        <li>Voir la réponse qui arrive avant votre site carrière.</li>
+        <li>Rendre visibles les sources que l'IA mobilise, avec leur date.</li>
+        <li>Repérer ce qui est dépassé : ancienne direction, plan social terminé, anciennes règles de télétravail.</li>
+        <li>Savoir quelles informations publier pour que la réponse change.</li>
+      </ul>
+    </div>
+    <div class="card flat">
+      <h3>Ce qu'il ne permet pas</h3>
+      <ul>
+        <li>Tout récupérer : les sites d'avis demandent souvent une connexion et limitent l'accès des IA. L'audit voit une partie seulement.</li>
+        <li>Supprimer un vieil avis honnête : on y répond, on signale ceux qui enfreignent les règles de la plateforme, on publie plus récent.</li>
+        <li>Obtenir une vérité : les réponses varient selon le moment et la formulation. On observe des tendances.</li>
+        <li>Solliciter des avis de salariés en échange d'un avantage : c'est contraire aux règles des plateformes, et ça se voit.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script>
+(() => {
+  const F = (location.pathname.split("/").filter(Boolean)[0] || "dme").replace(/[^a-z0-9-]/gi, "");
+  const KEY = "afaudit:" + F;
+  const back = document.getElementById("back");
+  let prof = null;
+  try { prof = JSON.parse(localStorage.getItem("af:" + F)); } catch (e) {}
+  if (F === "audit-ia") back.href = "/";
+  else back.href = "/" + F;
+  if (!prof) back.textContent = "← Activités de la formation";
+
+  const ids = ["org", "poste", "ville"];
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  ids.forEach((id) => { document.getElementById(id).value = st[id] || ""; });
+  if (!st.org && prof && prof.org) document.getElementById("org").value = prof.org;
+
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const v = (id, ph) => { const x = document.getElementById(id).value.trim(); return x ? { t: x, ok: true } : { t: ph, ok: false }; };
+
+  function texts() {
+    const o = v("org", "[ENTREPRISE]"), p = v("poste", "[POSTE]"), c = v("ville", "[VILLE]");
+    const f = (x) => (x.ok ? x.t : "\u0000" + x.t + "\u0001");
+    const p1 =
+`Tu es un candidat qui envisage de postuler chez ${f(o)} pour un poste de ${f(p)} à ${f(c)}.
+Fais une recherche web sur tout ce qui est public sur cet employeur : avis de salariés, presse, offres d'emploi, site carrière, réseaux sociaux, salaires déclarés.
+
+1. Résume en 10 lignes ce que tu dirais à ce candidat pour l'aider à décider.
+2. Liste chaque source dans un tableau : nom, lien, date de publication, ce qu'elle affirme, ton (positif, neutre, négatif).
+3. Signale les informations de plus de 24 mois ou qui semblent dépassées (ancienne direction, plan social passé, anciens locaux, anciennes règles de télétravail ou de salaire).
+4. Indique ce que tu n'as pas pu consulter (connexion requise, page bloquée, contenu payant).
+5. Distingue ce que plusieurs sources confirment de ce qui ne repose que sur une seule.
+6. Dis quelles informations récentes, publiées par l'employeur, changeraient ta réponse.
+
+N'invente aucune source. Sans date, écris « date inconnue ». Si tu n'as pas pu faire de recherche web, dis-le en première ligne.`;
+    const p2 =
+`Tu travailles maintenant pour le service RH de ${f(o)}.
+À partir de ton analyse précédente, et uniquement d'elle :
+
+1. Classe les informations dépassées ou fausses par impact sur la décision d'un candidat ${f(p)}, de la plus pénalisante à la moins pénalisante.
+2. Pour chacune, propose l'action la plus directe : répondre à l'avis, mettre à jour une page, publier une information nouvelle, signaler un contenu qui enfreint les règles de la plateforme.
+3. Indique où publier chaque correction pour qu'un assistant comme toi la trouve : site carrière, pages employeur, profil LinkedIn de l'entreprise, offres d'emploi.
+4. Rédige une réponse factuelle, courte et non défensive au plus ancien avis négatif encore visible.
+5. Liste les questions de candidats auxquelles aucune source publique ne répond aujourd'hui.
+
+Ne propose ni faux avis ni avis rémunérés ou sollicités contre un avantage.`;
+    return { p1, p2 };
+  }
+  const toHtml = (s) => esc(s).replace(/\u0000/g, "<mark>").replace(/\u0001/g, "</mark>");
+  const plain = (s) => s.replace(/[\u0000\u0001]/g, "");
+
+  function render() {
+    const t = texts();
+    document.getElementById("p1").innerHTML = toHtml(t.p1);
+    document.getElementById("p2").innerHTML = toHtml(t.p2);
+    const s = {}; ids.forEach((id) => { s[id] = document.getElementById(id).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  ids.forEach((id) => document.getElementById(id).addEventListener("input", render));
+  render();
+
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const id = b.dataset.copy, msg = document.getElementById(id === "p1" ? "m1" : "m2");
+    const txt = plain(texts()[id]);
+    try { await navigator.clipboard.writeText(txt); msg.textContent = "Copié. Collez-le dans votre assistant."; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById(id));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      msg.textContent = "Texte sélectionné : faites Ctrl+C (ou Cmd+C).";
+    }
+    if (!document.getElementById("org").value.trim()) msg.textContent += " Pensez à remplacer [ENTREPRISE].";
+    setTimeout(() => { msg.textContent = ""; }, 5000);
+  }));
+})();
+</script>
+</body>
+</html>

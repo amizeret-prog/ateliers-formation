@@ -176,6 +176,7 @@ export default {
   sessionExample: "Ex. DME0712",
   welcome: "Vos réponses sont enregistrées au fil de l'eau. Exercice après exercice, elles composent votre propre stratégie de marque employeur, téléchargeable à la fin.",
   tool: { href: "ma-marque", label: "Construire ma stratégie de marque employeur" },
+  extraTools: [{ href: "audit-ia", label: "Auditer ce que les IA disent de nous" }],
 
   cas: {
     nom: "Valmont",

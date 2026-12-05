@@ -131,6 +131,7 @@ function viewHome() {
     h("div", { class: "actions", style: "margin-top:18px" },
       h("a", { class: "btn", href: `/${F}/${TOOL.href}` }, TOOL.label),
       h("a", { class: "btn ghost", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
+      ...(cfg.extraTools || []).map((t) => h("a", { class: "btn ghost", href: `/${F}/${t.href}` }, t.label)),
       h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon dossier complet")))));
 }
 
