@@ -10,10 +10,7 @@ const nonEmpty = (rows, k) => (rows || []).filter((r) => r && filled(r[k]));
 // ---------- Référentiels repris du support ----------
 export const PERSONA_Q = [
   ["Qui est-il ?", "Situation, expérience, contraintes de vie, ce qui l'occupe aujourd'hui."],
-  ["Où s'informe-t-il ?", "Plateformes, réseaux, personnes, moments de la journée."],
-  ["Qu'attend-il ?", "Les trois critères qui feront basculer sa décision."],
   ["Qu'est-ce qui le fait fuir ?", "Les signaux qui le découragent, du titre de l'offre au premier appel."],
-  ["Qui croit-il ?", "Les voix qui comptent pour lui, dans l'entreprise et en dehors."],
   ["Qu'est-ce qui le décide ?", "Le déclic final : une rencontre, une preuve, une réponse rapide."],
 ];
 const SOURCES_INFO = ["Donnée : entretien ou enquête", "Donnée : chiffres RH ou ATS", "Témoignage d'un salarié", "Supposition de l'équipe"];
@@ -79,6 +76,9 @@ export function fenetreHtml(f = {}) {
     <div class="jv">Connu de nous</div>${q("vitrine", "La vitrine", "à entretenir", "v")}${q("atout", "L'atout caché", "à révéler", "a")}
     <div class="jv">Ignoré de nous</div>${q("angle", "L'angle mort", "à écouter", "m")}${q("inexplore", "La zone inexplorée", "à enquêter", "i")}</div>`;
 }
+
+// Ressentis du parcours : tableau compact (grille), avec reprise des anciennes réponses en lignes.
+const parcoursRows = (o = {}) => ETAPES.map(([e], i) => ({ etape: e, ressenti: o.ressentis?.[e]?.Ressenti || o.parcours?.[i]?.ressenti || "" }));
 
 function parcoursHtml(rows = []) {
   const col = { Fluide: "ok", Moyen: "mid", "Point de rupture": "ko" };
@@ -254,18 +254,16 @@ export default {
       id: "at1", num: "Exercice 1", module: "Module 1 · Les enjeux",
       title: "Dans la tête de nos candidats",
       objectif: "Analyser les comportements et attentes des candidats visés, leur perception des employeurs et leurs pratiques de recherche d'emploi.",
-      consigne: "Seul, en trois temps : choisissez un poste difficile à pourvoir, construisez le persona en six questions en notant d'où vient chaque information, puis évaluez le parcours candidat étape par étape.",
-      livrable: "Un persona sourcé et trois points de rupture du parcours à corriger.",
+      consigne: "Environ 15 minutes, seul. Choisissez un poste difficile à pourvoir, esquissez le persona en trois réponses courtes dont vous notez la source, puis repérez où votre parcours candidat casse.",
+      livrable: "Un persona sourcé et deux points de rupture du parcours à corriger.",
       caseHint: "Poste suggéré : technicien de maintenance en traitement de l'air à Valenciennes. 19 postes ouverts, 75 jours de délai moyen.",
       fields: [
         { type: "section", title: "1. Le poste fantôme", text: "Celui qui reste ouvert, que l'on republie, dont on parle en comité de direction." },
         { type: "text", id: "poste", label: "Le poste choisi", placeholder: "Ex. technicien de maintenance CVC, Valenciennes" },
-        { type: "choice", id: "type", label: "Le type de recrutement", cols: true, wallTitle: "Types de recrutement travaillés",
-          options: ["Profil rare, marché en tension", "Jeune diplômé ou alternant", "Cadre expérimenté", "Recrutement en volume", "Reconversion"] },
-        { type: "section", title: "2. Le persona en six questions", text: "Le persona est une fiction utile, construite à partir de faits. Pour chaque réponse, indiquez d'où vient l'information : c'est le tri entre ce que l'on sait et ce que l'on suppose." },
-        { type: "rows", id: "persona", min: 6, max: 6, rowLabel: "Question", gridCols: 1, gridTemplate: "minmax(210px, 1.3fr) 2.4fr 1.4fr",
+        { type: "section", title: "2. Le persona en trois réponses", text: "Une phrase par réponse suffit. L'essentiel est la colonne de droite : ce que l'on sait, ou ce que l'on suppose." },
+        { type: "rows", id: "persona", min: 3, max: 3, rowLabel: "Question", gridCols: 1, gridTemplate: "minmax(230px, 1.2fr) 2.2fr 1.3fr",
           default: () => PERSONA_Q.map(([q]) => ({ question: q })),
-          columns: [{ id: "question", label: "Question" }, { id: "reponse", label: "Votre réponse", type: "textarea", rows: 2, placeholder: "Une ou deux phrases" },
+          columns: [{ id: "question", label: "Question" }, { id: "reponse", label: "Votre réponse", placeholder: "Une phrase" },
             { id: "source", label: "D'où le savez-vous ?", type: "select", options: SOURCES_INFO }] },
         { type: "live", id: "fiabilite", render: (o) => {
           const R = (o.persona || []).filter((r) => filled(r.reponse));
@@ -273,23 +271,21 @@ export default {
           const sup = R.filter((r) => r.source === SOURCES_INFO[3] || !r.source).length;
           return `<div class="stat" style="margin:-4px 0 16px"><div class="s light"><b>${R.length - sup}/${R.length}</b>Réponses appuyées sur des faits</div><div class="s ${sup > R.length / 2 ? "" : "light"}"><b>${sup}</b>Suppositions à vérifier</div></div>`;
         } },
-        { type: "multi", id: "canaux", label: "Où cherche-t-il un emploi, concrètement ?", cols: true, other: true, wallTitle: "Où cherchent les candidats visés",
+        { type: "multi", id: "canaux", label: "Où cherche-t-il un emploi ? Cochez", cols: true, other: true, wallTitle: "Où cherchent les candidats visés",
           options: ["Indeed", "LinkedIn", "France Travail", "Bouche-à-oreille et cooptation", "Sites d'avis sur les employeurs", "Assistants IA (ChatGPT, Gemini…)", "Écoles, forums, salons", "Instagram, TikTok, Facebook", "Site carrière des entreprises", "Agences d'intérim et cabinets"] },
         { type: "pick", id: "criteres", label: "Ses trois critères décisifs", max: 3, cols: true, wallTitle: "Critères décisifs des candidats visés",
           options: ["Salaire affiché et juste", "Temps de trajet", "Horaires et équilibre de vie", "Télétravail", "Formation et évolution", "Sens et utilité du métier", "Manager et ambiance", "Stabilité de l'emploi", "Réputation de l'entreprise", "Rapidité du processus"] },
-        { type: "section", title: "3. Le parcours candidat", text: "Six étapes, six occasions de tenir ou de trahir la promesse. Décrivez ce que vit votre candidat chez vous à chaque étape, puis donnez votre ressenti." },
-        { type: "rows", id: "parcours", min: 6, max: 6, rowLabel: "Étape", gridCols: 1, gridTemplate: "minmax(120px, .8fr) 2.6fr 1.2fr",
-          default: () => ETAPES.map(([e]) => ({ etape: e })),
-          columns: [{ id: "etape", label: "Étape" }, { id: "vecu", label: "Ce qu'il vit chez nous", type: "textarea", rows: 2 }, { id: "ressenti", label: "Ressenti", type: "select", options: RESSENTI }] },
-        { type: "live", id: "parcoursvue", print: true, summaryLabel: "Parcours candidat", render: (o) => parcoursHtml(o.parcours) },
-        { type: "rows", id: "ruptures", label: "Vos trois points de rupture à corriger", min: 3, max: 3, rowLabel: "Rupture", gridCols: 3,
-          columns: [{ id: "point", label: "Ce qui casse" }, { id: "correction", label: "La correction" }, { id: "horizon", label: "Horizon", type: "select", options: ["Dès lundi", "Sous trois mois", "Projet de fond"] }] },
+        { type: "section", title: "3. Le parcours candidat", text: "Six étapes, six occasions de tenir ou de trahir la promesse. Mettez-vous à la place de votre candidat et choisissez un ressenti par étape." },
+        { type: "grid", id: "ressentis", corner: "Étape", rows: ETAPES.map(([e]) => e), cols: ["Ressenti"], cell: { type: "select", options: RESSENTI, empty: "·" } },
+        { type: "live", id: "parcoursvue", print: true, summaryLabel: "Parcours candidat", render: (o) => parcoursHtml(parcoursRows(o)) },
+        { type: "rows", id: "ruptures", label: "Vos deux points de rupture à corriger", hint: "Les deux étapes qui coûtent le plus de candidats, et ce que vous changez.", min: 2, max: 2, rowLabel: "Rupture", gridCols: 2,
+          columns: [{ id: "point", label: "Ce qui casse" }, { id: "correction", label: "La correction" }] },
       ],
       wallExtra: (ps) => {
         const R = ps.flatMap((p) => (p.answers?.at1?.persona || []).filter((r) => filled(r.reponse)));
         if (!R.length) return "";
         const sup = R.filter((r) => r.source === SOURCES_INFO[3] || !r.source).length;
-        const rup = {}; for (const p of ps) (p.answers?.at1?.parcours || []).forEach((r) => { if (r.ressenti === "Point de rupture") rup[r.etape] = (rup[r.etape] || 0) + 1; });
+        const rup = {}; for (const p of ps) parcoursRows(p.answers?.at1 || {}).forEach((r) => { if (r.ressenti === "Point de rupture") rup[r.etape] = (rup[r.etape] || 0) + 1; });
         const top = Object.entries(rup).sort((a, b) => b[1] - a[1]);
         return `<h3>Ce que le groupe sait, et ce qu'il suppose</h3><div class="stat"><div class="s"><b>${Math.round((sup / R.length) * 100)} %</b>des réponses du persona sont des suppositions</div>${top.length ? `<div class="s light"><b>${esc(top[0][0])}</b>Étape la plus souvent en rupture (${top[0][1]})</div>` : ""}</div>`;
       },
@@ -299,12 +295,12 @@ export default {
         const R = nonEmpty(d.ruptures, "point");
         return [
           [filled(d.poste), "Un poste précis choisi"],
-          [P.length === 6, `${P.length}/6 questions du persona renseignées`],
+          [P.length === 3, `${P.length}/3 réponses du persona`],
           [P.length > 0 && P.every((r) => r.source), "Une source indiquée pour chaque réponse"],
-          [faits >= 2, `Au moins deux réponses appuyées sur des faits (${faits} actuellement)`],
+          [faits >= 1, `Au moins une réponse appuyée sur un fait (${faits} actuellement)`],
           [(d.criteres || []).length === 3, "Trois critères décisifs"],
-          [(d.parcours || []).every((r) => r.ressenti), "Les six étapes du parcours évaluées"],
-          [R.length === 3 && R.every((r) => filled(r.correction)), "Trois ruptures, chacune avec sa correction"],
+          [parcoursRows(d).every((r) => r.ressenti), "Les six étapes du parcours évaluées"],
+          [R.length === 2 && R.every((r) => filled(r.correction)), "Deux ruptures, chacune avec sa correction"],
         ];
       },
     },
@@ -313,46 +309,41 @@ export default {
       id: "at2", num: "Exercice 2", module: "Module 2 · Le positionnement",
       title: "Construire son outil d'investigation",
       objectif: "Construire un outil permettant de cerner son image de marque employeur, en interne et en externe.",
-      consigne: "Seul : choisissez trois sources d'écoute, dont au moins une interne et une externe. Pour chacune, ajustez les cinq questions proposées et écrivez votre grille de lecture. Placez ensuite vos premiers constats dans la fenêtre de l'employeur.",
+      consigne: "Environ 20 minutes, seul. Choisissez deux sources d'écoute, une interne et une externe. Gardez les trois questions proposées qui vous servent le plus, ajustez-les si besoin, puis placez vos premiers constats dans la fenêtre de l'employeur.",
       livrable: "Un kit d'enquête prêt à déployer et une première fenêtre de l'employeur.",
       caseHint: "Chez Valmont, l'école interne de six mois est un atout caché ; le « management à l'ancienne » cité dans les avis est un angle mort.",
       fields: [
-        { type: "pick", id: "sources", label: "Vos trois sources d'écoute", hint: "Au moins une interne et une externe. Les questions de chaque source sont proposées ci-dessous : vous les adaptez.", max: 3, cols: true, options: Object.keys(ECOUTE), wallTitle: "Sources d'écoute retenues" },
-        { type: "group", id: "kit", repeat: 3, dynamic: true, itemTitle: (i, dos) => (dos.at2?.sources || [])[i] || `Source ${i + 1} · choisissez-la ci-dessus`, fields: [
-          { type: "rows", id: "questions", min: 5, max: 7, rowLabel: "Question", gridCols: 1, addLabel: "Ajouter une question",
-            default: (dos, o, ctx) => (ECOUTE[(dos.at2?.sources || [])[ctx.groupIndex]] || []).map((q) => ({ q })),
-            columns: [{ id: "q", label: "Question ouverte, non orientée", type: "textarea", rows: 2 }] },
-          { type: "textarea", id: "grille", label: "Votre grille de lecture", rows: 2, placeholder: "Ce que vous allez compter ou repérer : thèmes récurrents, écarts entre populations, mots employés…" },
-          { type: "text", id: "quand", label: "Quand et par qui ?", placeholder: "Ex. les 50 derniers avis, codés par Inès d'ici le 15 janvier" },
+        { type: "pick", id: "sources", label: "Vos deux sources d'écoute", hint: "Une interne et une externe. Trois questions sont proposées pour chacune : gardez-les, ajustez-les ou remplacez-les.", max: 2, cols: true, options: Object.keys(ECOUTE), wallTitle: "Sources d'écoute retenues" },
+        { type: "group", id: "kit", repeat: 2, dynamic: true, itemTitle: (i, dos) => (dos.at2?.sources || [])[i] || `Source ${i + 1} · choisissez-la ci-dessus`, fields: [
+          { type: "rows", id: "questions", min: 3, max: 5, rowLabel: "Question", gridCols: 1, addLabel: "Ajouter une question",
+            default: (dos, o, ctx) => (ECOUTE[(dos.at2?.sources || [])[ctx.groupIndex]] || []).slice(0, 3).map((q) => ({ q })),
+            columns: [{ id: "q", label: "Question ouverte, non orientée" }] },
+          { type: "text", id: "quand", label: "Ce que vous allez repérer, quand et par qui", placeholder: "Ex. les thèmes récurrents des 50 derniers avis, codés par Inès d'ici le 15 janvier" },
         ] },
         { type: "live", id: "fermees", render: (o) => {
           const Q = (o.kit || []).flatMap((k) => (k?.questions || []).map((r) => r.q)).filter(filled);
           const bad = Q.filter((q) => /^(est-ce|êtes-vous|etes-vous|avez-vous|trouvez-vous|pensez-vous|aimez-vous|seriez-vous|diriez-vous que)\b/i.test(q.trim()));
           return bad.length ? `<p class="notice">Ces questions appellent un oui ou un non : reformulez-les en questions ouvertes (« qu'est-ce qui… », « racontez-moi… »).</p><ul class="muted">${bad.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : "";
         } },
-        { type: "section", title: "La fenêtre de l'employeur", text: "Vos premiers constats, même provisoires. En ligne : ce que nous savons de nous. En colonne : ce que les candidats savent de nous." },
-        { type: "textarea", id: "vitrine", label: "La vitrine · connu de nous et des candidats, à entretenir", rows: 2 },
-        { type: "textarea", id: "atout", label: "L'atout caché · connu de nous, ignoré à l'extérieur, à révéler", rows: 2 },
-        { type: "textarea", id: "angle", label: "L'angle mort · connu à l'extérieur, ignoré ou nié en interne, à écouter", rows: 2 },
-        { type: "textarea", id: "inexplore", label: "La zone inexplorée · ni nous ni eux ne le savons, à enquêter", rows: 2 },
+        { type: "section", title: "La fenêtre de l'employeur", text: "Vos premiers constats, même provisoires, en une phrase chacun. En ligne : ce que nous savons de nous. En colonne : ce que les candidats savent de nous." },
+        { type: "text", id: "vitrine", label: "La vitrine · connu de nous et des candidats, à entretenir" },
+        { type: "text", id: "atout", label: "L'atout caché · connu de nous, ignoré à l'extérieur, à révéler" },
+        { type: "text", id: "angle", label: "L'angle mort · connu à l'extérieur, ignoré ou nié en interne, à écouter" },
+        { type: "text", id: "inexplore", label: "La zone inexplorée · ni nous ni eux ne le savons, à enquêter (facultatif)" },
         { type: "live", id: "fenetrevue", print: true, summaryLabel: "Fenêtre de l'employeur", render: (o) => fenetreHtml(o) },
-        { type: "section", title: "Une spécificité au crible", text: "Une force que vous aimeriez mettre en avant. Ne la gardez que si elle passe les quatre filtres." },
-        { type: "text", id: "specificite", label: "Votre spécificité d'employeur", placeholder: "Ex. une école interne qui forme pendant six mois" },
-        { type: "checklist", id: "filtres", label: "Elle est…", items: ["Vraie : les salariés la reconnaissent sans qu'on la leur souffle", "Importante : les candidats ciblés y accordent du poids", "Distinctive : vos concurrents ne peuvent pas la dire avec la même force", "Prouvable : un fait, un chiffre ou un témoignage la démontre"], noTally: true },
       ],
       checks: (d) => {
         const S = d.sources || [];
-        const K = (d.kit || []).slice(0, 3);
+        const K = (d.kit || []).slice(0, 2);
         const Q = K.flatMap((k) => (k?.questions || []).map((r) => r.q)).filter(filled);
         const fermees = Q.filter((q) => /^(est-ce|êtes-vous|etes-vous|avez-vous|trouvez-vous|pensez-vous|aimez-vous|seriez-vous|diriez-vous que)\b/i.test(q.trim())).length;
         return [
-          [S.length === 3, "Trois sources d'écoute choisies"],
-          [S.some((s) => s.startsWith("Interne")) && S.some((s) => s.startsWith("Externe")), "Au moins une source interne et une externe"],
-          [K.length === 3 && K.every((k) => (k?.questions || []).filter((r) => filled(r.q)).length >= 5), "Cinq questions par source"],
+          [S.length === 2, "Deux sources d'écoute choisies"],
+          [S.some((s) => s.startsWith("Interne")) && S.some((s) => s.startsWith("Externe")), "Une source interne et une externe"],
+          [K.length === 2 && K.every((k) => (k?.questions || []).filter((r) => filled(r.q)).length >= 3), "Trois questions par source"],
           [Q.length > 0 && fermees === 0, fermees ? `${fermees} question${fermees > 1 ? "s" : ""} fermée${fermees > 1 ? "s" : ""} à reformuler` : "Des questions ouvertes"],
-          [K.length === 3 && K.every((k) => filled(k?.grille)), "Une grille de lecture par source"],
+          [K.length === 2 && K.every((k) => filled(k?.quand)), "Pour chaque source : quoi repérer, quand et par qui"],
           [["vitrine", "atout", "angle"].every((k) => filled(d[k])), "Vitrine, atout caché et angle mort renseignés"],
-          [filled(d.specificite) && (d.filtres || []).length === 4, "Une spécificité qui passe les quatre filtres"],
         ];
       },
     },
@@ -361,7 +352,7 @@ export default {
       id: "at3", num: "Exercice 3", module: "Module 3 · La stratégie",
       title: "Ma stratégie et ma plateforme",
       objectif: "Définir sa stratégie générale, ses grands axes et ses objectifs, puis décliner sa plateforme de marque.",
-      consigne: "Seul : choisissez votre scénario, placez vos cibles sur la matrice criticité et rareté, situez-vous face aux concurrents, écrivez votre promesse avec la formule et passez-la vous-même au crash-test.",
+      consigne: "Environ 25 minutes, seul. Choisissez votre scénario, placez trois ou quatre cibles sur la matrice, situez-vous face aux concurrents, écrivez votre promesse avec la formule, appuyez-la sur des preuves et passez-la au crash-test.",
       livrable: "Une plateforme de marque employeur en version 1 et la liste des preuves à réunir.",
       caseHint: "Exemple de promesse Valmont : « Chez Valmont, vous apprenez un métier rare qui protège des vies, grâce à notre école interne de six mois. En échange, nous attendons de la rigueur et des astreintes partagées. »",
       fields: [
@@ -372,8 +363,8 @@ export default {
         { type: "section", title: "1. Le scénario", text: "Le critère : l'écart entre identité et image." },
         { type: "choice", id: "scenario", label: "Votre scénario", options: SCENARIOS, wallTitle: "Scénarios choisis" },
         { type: "text", id: "pourquoi", label: "Pourquoi, en une phrase", placeholder: "Ex. l'intégration ne tient pas la promesse : on corrige avant de communiquer" },
-        { type: "section", title: "2. Les cibles", text: "Une marque employeur qui parle à tout le monde ne parle à personne. Trois à six populations, internes ou externes." },
-        { type: "rows", id: "cibles", min: 3, max: 6, rowLabel: "Cible", gridCols: 4, addLabel: "Ajouter une cible",
+        { type: "section", title: "2. Les cibles", text: "Une marque employeur qui parle à tout le monde ne parle à personne. Trois ou quatre populations, internes ou externes." },
+        { type: "rows", id: "cibles", min: 3, max: 4, rowLabel: "Cible", gridCols: 4, addLabel: "Ajouter une cible",
           columns: [{ id: "cible", label: "Population" }, { id: "type", label: "Interne / externe", type: "select", options: ["Interne", "Externe"] },
             { id: "criticite", label: "Criticité", type: "select", options: ["Forte", "Moyenne"] }, { id: "rarete", label: "Sur le marché", type: "select", options: ["Rare", "Disponible"] }] },
         { type: "live", id: "matrice", print: true, summaryLabel: "Matrice criticité et rareté", render: (o) => matriceCibles(o.cibles, o.prio) + `<p class="muted" style="margin-top:6px">★ = cible prioritaire</p>` },
@@ -381,13 +372,10 @@ export default {
           options: (dos, o) => [...new Set((o.cibles || []).map((r) => (r.cible || "").trim()).filter(Boolean))], emptyText: "Nommez d'abord vos cibles ci-dessus." },
         { type: "section", title: "3. Votre position face aux concurrents", text: "Une proposition de valeur forte n'excelle pas partout : elle assume ses points moyens et mise sur deux ou trois points d'excellence prouvables." },
         { type: "grid", id: "evp", corner: "Famille de bénéfices", rows: FAMILLES, cols: ["Position"], cell: { type: "select", options: ["Au-dessus", "Au niveau", "En dessous"], empty: "·" } },
-        { type: "section", title: "4. La plateforme" },
-        { type: "text", id: "raison", label: "Raison d'être", placeholder: "Ex. rendre l'air sain là où l'on soigne et là où l'on produit" },
+        { type: "section", title: "4. La promesse", text: "Raison d'être, ton et signature se travaillent ensuite dans l'outil « Ma stratégie de marque employeur »." },
         { ...PROMESSE, summaryLabel: "Promesse" },
-        { type: "rows", id: "piliers", label: "Trois piliers et leurs preuves", hint: "Un pilier sans preuve est un chantier, pas un message.", min: 3, max: 3, rowLabel: "Pilier", gridCols: 3,
+        { type: "rows", id: "piliers", label: "Deux ou trois piliers et leurs preuves", hint: "Un pilier sans preuve est un chantier, pas un message.", min: 2, max: 3, rowLabel: "Pilier", gridCols: 3, addLabel: "Ajouter un pilier",
           columns: [{ id: "pilier", label: "Pilier" }, { id: "preuve", label: "Preuve" }, { id: "statut", label: "Statut", type: "select", options: ["Prouvé aujourd'hui", "Chantier à mener"] }] },
-        { type: "text", id: "ton", label: "Le ton", placeholder: "Ex. direct, technique, fier sans emphase" },
-        { type: "text", id: "signature", label: "La signature (facultatif)", placeholder: "Quelques mots, utilisés partout" },
         { type: "section", title: "5. Le crash-test", text: "Une seule réponse négative renvoie la promesse en chantier. Cochez seulement ce qui est vrai aujourd'hui." },
         { type: "checklist", id: "crash", items: CRASH, wallTitle: "Crash-test : critères validés" },
         { type: "live", id: "plateformevue", print: true, summaryLabel: "Plateforme de marque employeur", render: (o, dos) => plateformeHtml(o, dos) },
@@ -404,7 +392,7 @@ export default {
           [(d.prio || []).length === 2, "Deux cibles prioritaires"],
           [evp.length === 5 && evp.includes("Au-dessus"), "Les cinq familles situées, dont au moins un point d'excellence"],
           [["entreprise", "benefice", "preuve", "exigence"].every((k) => filled(pr[k])), "Une promesse complète, exigence comprise"],
-          [P.length === 3 && P.every((x) => filled(x.preuve)), "Trois piliers, chacun avec sa preuve"],
+          [P.length >= 2 && P.every((x) => filled(x.preuve)), "Deux piliers au moins, chacun avec sa preuve"],
           [(d.crash || []).length === 5, `Crash-test : ${(d.crash || []).length}/5`],
         ];
         if (filled(d.scenario) && d.scenario.startsWith("Réaligner")) res.push([P.some((x) => x.statut === "Chantier à mener"), "Réalignement : au moins un pilier identifié comme chantier"]);
@@ -416,7 +404,7 @@ export default {
       id: "at4", num: "Exercice 4", module: "Module 4 · La mise en œuvre",
       title: "Rédiger une offre d'emploi",
       objectif: "Rédiger une offre d'emploi cohérente avec votre plateforme, conforme et attractive pour la cible visée.",
-      consigne: "Seul : reprenez votre poste fantôme et rédigez l'offre en sept blocs, fourchette de salaire comprise. Faites-la critiquer par une IA avec le prompt fourni, relisez-la avec les yeux de votre persona, puis notez les corrections retenues.",
+      consigne: "Environ 20 minutes, seul. Reprenez votre poste fantôme et rédigez l'offre en cinq blocs courts, fourchette de salaire comprise. Faites-la critiquer par une IA avec le prompt fourni, puis notez les deux corrections que vous retenez.",
       livrable: "Une offre publiable, sa version critiquée et la liste des corrections retenues.",
       caseHint: "Rappel : les salaires ne sont affichés dans aucune offre Valmont, et le délai moyen de recrutement d'un technicien est de 75 jours.",
       fields: [
@@ -425,20 +413,19 @@ export default {
           const c = dos.at1?.criteres || [];
           return (filled(dos.at1?.poste) ? `<p><b>Poste :</b> ${esc(dos.at1.poste)}</p>` : "") + (c.length ? `<p><b>Ce qui décide votre candidat :</b> ${esc(c.join(", "))}</p>` : "") + (p ? `<p><b>Votre promesse :</b> ${esc(p)}</p>` : "");
         } },
-        { type: "section", title: "Les sept blocs" },
+        { type: "section", title: "Les cinq blocs", text: "Phrases courtes : l'aperçu se construit sous vos yeux." },
         { type: "text", id: "titre", label: "1. Un titre clair", hint: "Le métier tel que le candidat le cherche, avec H/F ou un intitulé épicène.", default: (dos) => (filled(dos.at1?.poste) ? dos.at1.poste + " H/F" : "") },
         { type: "text", id: "lieu", label: "Lieu", placeholder: "Ex. Valenciennes, interventions dans un rayon de 80 km" },
         { type: "textarea", id: "accroche", label: "2. Une accroche", hint: "Le problème que ce poste résout, en deux phrases.", rows: 2 },
-        { type: "textarea", id: "semaine", label: "3. Une semaine type", hint: "Missions concrètes, outils, rythme, lieux.", rows: 4 },
-        { type: "textarea", id: "apprendre", label: "4. Ce que vous apprendrez", rows: 3 },
-        { type: "html", html: `<div class="field"><div class="label">5. Rémunération et conditions</div><p class="hint">Une fourchette. Bientôt une obligation : autant en faire un avantage avant les autres.</p></div>` },
+        { type: "textarea", id: "semaine", label: "3. Une semaine type", hint: "Trois ou quatre lignes : missions concrètes, outils, rythme, lieux.", rows: 3 },
+        { type: "html", html: `<div class="field"><div class="label">4. Rémunération et conditions</div><p class="hint">Une fourchette. Bientôt une obligation : autant en faire un avantage avant les autres.</p></div>` },
         { type: "number", id: "smin", label: "Salaire minimum (€)" },
         { type: "number", id: "smax", label: "Salaire maximum (€)" },
         { type: "choice", id: "periode", label: "Exprimé en", options: ["brut annuel", "brut mensuel"], cols: true, noTally: true },
         { type: "text", id: "temps", label: "Temps de travail et rythme", placeholder: "Ex. 35 h, astreinte une semaine sur six, compensée" },
-        { type: "textarea", id: "avantages", label: "Avantages", rows: 2 },
-        { type: "textarea", id: "equipe", label: "6. L'équipe", hint: "Le manager, la taille de l'équipe, un témoignage.", rows: 3 },
-        { type: "rows", id: "process", label: "7. Le processus", hint: "Le bloc le plus rentable : annoncer les étapes et les délais réduit l'abandon.", min: 2, max: 5, rowLabel: "Étape", gridCols: 2, addLabel: "Ajouter une étape",
+        { type: "text", id: "avantages", label: "Avantages (facultatif)" },
+        { type: "text", id: "equipe", label: "5. L'équipe et le processus", hint: "Le manager et la taille de l'équipe en une phrase, puis les étapes : le processus est prérempli, ajustez-le.", placeholder: "Ex. une équipe de 8 techniciens, managée par Karim Benali" },
+        { type: "rows", id: "process", min: 2, max: 5, rowLabel: "Étape", gridCols: 2, addLabel: "Ajouter une étape",
           default: () => [{ etape: "Échange téléphonique de 20 minutes", delai: "sous 5 jours" }, { etape: "Rencontre sur site avec le manager et un technicien", delai: "sous 10 jours" }, { etape: "Réponse définitive", delai: "48 h après la rencontre" }],
           columns: [{ id: "etape", label: "Étape" }, { id: "delai", label: "Délai annoncé" }] },
         { type: "text", id: "contact", label: "Interlocuteur nommé", placeholder: "Ex. Inès Garnier, responsable recrutement" },
@@ -450,8 +437,7 @@ export default {
         } },
         { type: "section", title: "La critique par l'IA", text: "Copiez ce prompt (cliquez dans le cadre, tout se sélectionne), collez-le dans l'assistant IA de votre choix, puis lisez la critique. N'y mettez aucune donnée personnelle." },
         { type: "live", id: "prompt", render: (o, dos) => `<textarea readonly rows="10" onclick="this.select()" style="font-size:14px;background:var(--surface-gold)">${esc(promptIA(o, dos))}</textarea>` },
-        { type: "textarea", id: "fuite", label: "Relecture avec les yeux de votre persona : ce qui le ferait fuir", rows: 2 },
-        { type: "rows", id: "corrections", label: "Les corrections retenues", min: 2, max: 6, rowLabel: "Correction", gridCols: 2, addLabel: "Ajouter une correction",
+        { type: "rows", id: "corrections", label: "Les deux corrections retenues", hint: "Les plus rentables, d'après la critique de l'IA ou votre relecture avec les yeux du persona.", min: 2, max: 4, rowLabel: "Correction", gridCols: 2, addLabel: "Ajouter une correction",
           columns: [{ id: "correction", label: "Ce que vous changez" }, { id: "origine", label: "Origine", type: "select", options: ["Critique de l'IA", "Relecture persona", "Auto-contrôle"] }] },
       ],
       checks: (d) => {
@@ -460,7 +446,7 @@ export default {
         const P = nonEmpty(d.process, "etape");
         return [
           [filled(d.titre) && /\b(H\/F|F\/H|H-F|F-H)\b/i.test(d.titre), "Un titre clair, avec H/F ou F/H"],
-          [filled(d.accroche) && filled(d.semaine) && filled(d.apprendre) && filled(d.equipe), "Accroche, semaine type, apprentissages et équipe rédigés"],
+          [filled(d.accroche) && filled(d.semaine) && filled(d.equipe), "Accroche, semaine type et équipe rédigées"],
           [n(d.smin) > 0 && n(d.smax) >= n(d.smin), "Une fourchette de salaire cohérente"],
           [P.length >= 2 && P.every((r) => filled(r.delai)) && filled(d.contact), "Un processus avec délais et un interlocuteur nommé"],
           [hits === 0, hits ? "Des mentions à risque à retirer" : "Aucune mention discriminatoire détectée"],
@@ -473,7 +459,7 @@ export default {
       id: "at5", num: "Exercice 5", module: "Module 5 · La mesure",
       title: "Choisir ses indicateurs et ses outils",
       objectif: "Sélectionner les indicateurs et outils de mesure d'impact adaptés à votre stratégie et à vos cibles.",
-      consigne: "Échauffement : repérez les indicateurs de vanité. Puis, pour chacun de vos objectifs, choisissez un indicateur de résultat, un indicateur miroir et l'outil qui le produit, et répondez au test de décision.",
+      consigne: "Environ 15 minutes, seul. Échauffement : repérez les indicateurs de vanité. Puis retenez deux ou trois indicateurs de résultat, chacun avec son miroir, l'outil qui le produit et le test de décision.",
       livrable: "Votre tableau de bord en une page, avec les valeurs de départ connues ou à collecter.",
       caseHint: "Objectifs Valmont : délai de recrutement des techniciens de 75 à 45 jours ; départs avant 12 mois de 4 à 1 par an ; réponse à 100 % des candidats sous 10 jours.",
       fields: [
@@ -485,9 +471,9 @@ export default {
           const ok = INDICATEURS_TRI.filter((x) => VANITE.includes(x) === v.includes(x)).length;
           return `<p class="notice" style="background:var(--surface-gold);color:var(--ink)"><b>${ok}/8 bien classés.</b> Test : si ce chiffre double ou baisse de moitié, que ferez-vous différemment lundi ? Sans réponse, c'est de la vanité. Les indicateurs d'audience restent utiles comme signaux avancés, reliés à un résultat.</p>`;
         } },
-        { type: "section", title: "Votre tableau de bord", text: "Deux à six indicateurs. Le miroir est l'indicateur qui empêche de tricher avec le premier (ex. délai de recrutement, miroir : départs en période d'essai)." },
-        { type: "rows", id: "kpis", min: 2, max: 6, rowLabel: "Indicateur", gridCols: 3, addLabel: "Ajouter un indicateur",
-          columns: [{ id: "zone", label: "Zone", type: "select", options: ZONES }, { id: "objectif", label: "Objectif servi" }, { id: "resultat", label: "Indicateur de résultat" },
+        { type: "section", title: "Votre tableau de bord", text: "Deux ou trois indicateurs. Le miroir est l'indicateur qui empêche de tricher avec le premier (ex. délai de recrutement, miroir : départs en période d'essai)." },
+        { type: "rows", id: "kpis", min: 2, max: 3, rowLabel: "Indicateur", gridCols: 3, addLabel: "Ajouter un indicateur",
+          columns: [{ id: "zone", label: "Zone", type: "select", options: ZONES }, { id: "resultat", label: "Indicateur de résultat" },
             { id: "miroir", label: "Indicateur miroir" }, { id: "outil", label: "Outil ou source", type: "select", options: OUTILS }, { id: "depart", label: "Valeur de départ", placeholder: "ou « à collecter »" },
             { id: "cible", label: "Cible" }, { id: "decision", label: "Si ça bouge, nous…", wide: true }] },
         { type: "live", id: "board", print: true, summaryLabel: "Tableau de bord en une page", render: (o) => boardHtml(o.kpis) },

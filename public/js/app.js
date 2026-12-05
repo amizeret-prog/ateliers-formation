@@ -127,12 +127,12 @@ function viewHome() {
     h("div", { class: "card gold" }, h("p", { style: "margin:0" }, profile.cas
       ? `Vous travaillez sur le cas ${cfg.cas.nom}. Le contexte est rappelé dans chaque activité.`
       : `Vous travaillez sur ${profile.org || "votre organisation"}. Chaque activité reprend ce que vous avez produit dans les précédentes.`)),
-    list,
-    h("div", { class: "actions", style: "margin-top:18px" },
+    h("div", { class: "actions", style: "margin:0 0 18px" },
       h("a", { class: "btn", href: `/${F}/${TOOL.href}` }, TOOL.label),
-      h("a", { class: "btn ghost", href: `/${F}/recap` }, "Mon récapitulatif d'une page"),
-      ...(cfg.extraTools || []).map((t) => h("a", { class: "btn ghost", href: `/${F}/${t.href}` }, t.label)),
-      h("a", { class: "btn ink", href: `/${F}/dossier` }, "Mon dossier complet")))));
+      ...(cfg.extraTools || []).map((t) => h("a", { class: "btn ink", href: `/${F}/${t.href}` }, t.label)),
+      h("a", { class: "btn ghost", href: `/${F}/recap` }, "Récapitulatif d'une page (PDF)"),
+      h("a", { class: "btn ghost", href: `/${F}/dossier` }, "Dossier complet (PDF)")),
+    list)));
 }
 
 // ---------- Activité ----------
