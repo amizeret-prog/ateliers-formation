@@ -174,7 +174,7 @@ export default {
   org: "ORSYS Formation · Réf. DME",
   docTitle: "Ma stratégie de marque employeur",
   sessionExample: "Ex. DME0712",
-  welcome: "Vos réponses sont enregistrées au fil de l'eau. Atelier après atelier, elles composent votre propre stratégie de marque employeur, téléchargeable à la fin.",
+  welcome: "Vos réponses sont enregistrées au fil de l'eau. Exercice après exercice, elles composent votre propre stratégie de marque employeur, téléchargeable à la fin.",
   tool: { href: "ma-marque", label: "Construire ma stratégie de marque employeur" },
 
   cas: {
@@ -240,7 +240,7 @@ export default {
 
   activities: [
     {
-      id: "test-amont", type: "quiz", quiz: "positionnement", num: "Atelier 0", module: "Pilote",
+      id: "test-amont", type: "quiz", quiz: "positionnement", num: "Activité 0", module: "Introduction",
       title: "Test de positionnement",
       objectif: "Mesurer vos connaissances de départ sur la marque employeur, ses outils et son cadre légal.",
       consigne: "Répondez seul, sans chercher la bonne réponse. Le même test sera repris en fin de formation.",
@@ -250,7 +250,7 @@ export default {
     },
 
     {
-      id: "at1", num: "Atelier 1", module: "Épisode 1 · Le miroir",
+      id: "at1", num: "Exercice 1", module: "Module 1 · Les enjeux",
       title: "Dans la tête de nos candidats",
       objectif: "Analyser les comportements et attentes des candidats visés, leur perception des employeurs et leurs pratiques de recherche d'emploi.",
       consigne: "Seul, en trois temps : choisissez un poste difficile à pourvoir, construisez le persona en six questions en notant d'où vient chaque information, puis évaluez le parcours candidat étape par étape.",
@@ -309,7 +309,7 @@ export default {
     },
 
     {
-      id: "at2", num: "Atelier 2", module: "Épisode 2 · L'enquête",
+      id: "at2", num: "Exercice 2", module: "Module 2 · Le positionnement",
       title: "Construire son outil d'investigation",
       objectif: "Construire un outil permettant de cerner son image de marque employeur, en interne et en externe.",
       consigne: "Seul : choisissez trois sources d'écoute, dont au moins une interne et une externe. Pour chacune, ajustez les cinq questions proposées et écrivez votre grille de lecture. Placez ensuite vos premiers constats dans la fenêtre de l'employeur.",
@@ -357,14 +357,14 @@ export default {
     },
 
     {
-      id: "at3", num: "Atelier 3", module: "Épisode 3 · La promesse",
+      id: "at3", num: "Exercice 3", module: "Module 3 · La stratégie",
       title: "Ma stratégie et ma plateforme",
       objectif: "Définir sa stratégie générale, ses grands axes et ses objectifs, puis décliner sa plateforme de marque.",
       consigne: "Seul : choisissez votre scénario, placez vos cibles sur la matrice criticité et rareté, situez-vous face aux concurrents, écrivez votre promesse avec la formule et passez-la vous-même au crash-test.",
       livrable: "Une plateforme de marque employeur en version 1 et la liste des preuves à réunir.",
       caseHint: "Exemple de promesse Valmont : « Chez Valmont, vous apprenez un métier rare qui protège des vies, grâce à notre école interne de six mois. En échange, nous attendons de la rigueur et des astreintes partagées. »",
       fields: [
-        { type: "recall", title: "Votre fenêtre de l'employeur (atelier 2)", render: (dos) => {
+        { type: "recall", title: "Votre fenêtre de l'employeur (exercice 2)", render: (dos) => {
           const f = dos.at2 || {};
           return ["vitrine", "atout", "angle"].some((k) => filled(f[k])) ? fenetreHtml(f) : "";
         } },
@@ -387,7 +387,7 @@ export default {
           columns: [{ id: "pilier", label: "Pilier" }, { id: "preuve", label: "Preuve" }, { id: "statut", label: "Statut", type: "select", options: ["Prouvé aujourd'hui", "Chantier à mener"] }] },
         { type: "text", id: "ton", label: "Le ton", placeholder: "Ex. direct, technique, fier sans emphase" },
         { type: "text", id: "signature", label: "La signature (facultatif)", placeholder: "Quelques mots, utilisés partout" },
-        { type: "section", title: "5. Le crash-test", text: "Une seule réponse négative renvoie la promesse à l'atelier. Cochez seulement ce qui est vrai aujourd'hui." },
+        { type: "section", title: "5. Le crash-test", text: "Une seule réponse négative renvoie la promesse en chantier. Cochez seulement ce qui est vrai aujourd'hui." },
         { type: "checklist", id: "crash", items: CRASH, wallTitle: "Crash-test : critères validés" },
         { type: "live", id: "plateformevue", print: true, summaryLabel: "Plateforme de marque employeur", render: (o, dos) => plateformeHtml(o, dos) },
       ],
@@ -412,7 +412,7 @@ export default {
     },
 
     {
-      id: "at4", num: "Atelier 4", module: "Épisode 4 · La voix",
+      id: "at4", num: "Exercice 4", module: "Module 4 · La mise en œuvre",
       title: "Rédiger une offre d'emploi",
       objectif: "Rédiger une offre d'emploi cohérente avec votre plateforme, conforme et attractive pour la cible visée.",
       consigne: "Seul : reprenez votre poste fantôme et rédigez l'offre en sept blocs, fourchette de salaire comprise. Faites-la critiquer par une IA avec le prompt fourni, relisez-la avec les yeux de votre persona, puis notez les corrections retenues.",
@@ -469,7 +469,7 @@ export default {
     },
 
     {
-      id: "at5", num: "Atelier 5", module: "Épisode 5 · La preuve",
+      id: "at5", num: "Exercice 5", module: "Module 5 · La mesure",
       title: "Choisir ses indicateurs et ses outils",
       objectif: "Sélectionner les indicateurs et outils de mesure d'impact adaptés à votre stratégie et à vos cibles.",
       consigne: "Échauffement : repérez les indicateurs de vanité. Puis, pour chacun de vos objectifs, choisissez un indicateur de résultat, un indicateur miroir et l'outil qui le produit, et répondez au test de décision.",
@@ -509,7 +509,7 @@ export default {
     },
 
     {
-      id: "plan90", num: "Plan d'action", module: "Finale",
+      id: "plan90", num: "Plan d'action", module: "Clôture",
       title: "Mes 90 prochains jours",
       objectif: "Transformer la formation en actions datées dans votre organisation.",
       consigne: "Pour chacune des trois phases, une à trois actions concrètes, datées, avec la personne qui vous accompagne. Puis votre premier pas, dès lundi.",
@@ -532,7 +532,7 @@ export default {
     },
 
     {
-      id: "test-aval", type: "quiz", quiz: "positionnement", compareWith: "test-amont", correction: true, num: "Atelier 6", module: "Finale",
+      id: "test-aval", type: "quiz", quiz: "positionnement", compareWith: "test-amont", correction: true, num: "Clôture", module: "Clôture",
       title: "Test de fin de formation",
       objectif: "Mesurer votre progression par rapport au test de départ et évaluer la formation.",
       consigne: "Repassez le test de positionnement, puis complétez le questionnaire d'évaluation ORSYS.",
