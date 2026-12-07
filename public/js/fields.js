@@ -78,7 +78,9 @@ function live(ctx, build) {
 
 export function renderField(spec, obj, ctx) {
   const t = spec.type;
-  if (spec.default && !filled(obj[spec.id]) && !(Array.isArray(obj[spec.id]) && obj[spec.id].length)) {
+  // Un tableau de lignes encore toutes vides compte comme vide : le défaut (ex. questions proposées) peut alors s'appliquer.
+  const blank = (v) => !filled(v) || (Array.isArray(v) && v.every((r) => !r || (typeof r === "object" ? !Object.values(r).some(filled) : !filled(r))));
+  if (spec.default && blank(obj[spec.id])) {
     const d = spec.default(ctx.dossier, obj, ctx);
     if (d != null && (!Array.isArray(d) || d.length)) obj[spec.id] = structuredClone(d);
   }
