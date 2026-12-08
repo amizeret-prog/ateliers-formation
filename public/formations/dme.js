@@ -176,7 +176,7 @@ export default {
   sessionExample: "Ex. DME0712",
   welcome: "Vos réponses sont enregistrées au fil de l'eau. Exercice après exercice, elles composent votre propre stratégie de marque employeur, téléchargeable à la fin.",
   tool: { href: "ma-marque", label: "Construire ma stratégie de marque employeur" },
-  extraTools: [{ href: "audit-ia", label: "Auditer ce que les IA disent de nous" }],
+  extraTools: [{ href: "audit-ia", label: "Auditer ce que les IA disent de nous" }, { href: "tunnel", label: "Calculer les indicateurs de mon tunnel" }],
 
   cas: {
     nom: "Valmont",
@@ -472,6 +472,7 @@ export default {
           const ok = INDICATEURS_TRI.filter((x) => VANITE.includes(x) === v.includes(x)).length;
           return `<p class="notice" style="background:var(--surface-gold);color:var(--ink)"><b>${ok}/8 bien classés.</b> Test : si ce chiffre double ou baisse de moitié, que ferez-vous différemment lundi ? Sans réponse, c'est de la vanité. Les indicateurs d'audience restent utiles comme signaux avancés, reliés à un résultat.</p>`;
         } },
+        { type: "html", html: `<p class="hint" style="margin:0 0 12px">Pour calculer vos valeurs de départ étage par étage, utilisez l'outil <a href="/dme/tunnel" target="_blank" rel="noopener"><b>Calculer les indicateurs de mon tunnel</b></a>.</p>` },
         { type: "section", title: "Votre tableau de bord", text: "Deux ou trois indicateurs. Le miroir est l'indicateur qui empêche de tricher avec le premier (ex. délai de recrutement, miroir : départs en période d'essai)." },
         { type: "rows", id: "kpis", min: 2, max: 3, rowLabel: "Indicateur", gridCols: 3, addLabel: "Ajouter un indicateur",
           columns: [{ id: "zone", label: "Zone", type: "select", options: ZONES }, { id: "resultat", label: "Indicateur de résultat" },

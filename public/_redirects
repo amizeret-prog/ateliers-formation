@@ -2,6 +2,7 @@
 /:f/mon-plan    /plan.html  200
 /:f/ma-marque   /marque.html  200
 /:f/audit-ia    /audit-ia.html  200
+/:f/tunnel      /tunnel.html  200
 /:f/dossier     /app.html   200
 /:f/:a          /app.html   200
 /:f             /app.html   200

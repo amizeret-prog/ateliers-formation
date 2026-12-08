@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2F2933">
+<title>Le tunnel de la marque employeur · Calculer ses indicateurs</title>
+<link rel="preload" href="/fonts/Epilogue-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Quicksand-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232F2933'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C7AB5A'/%3E%3C/svg%3E">
+<style>
+  .wrap { max-width: 980px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; position: relative; padding-left: 44px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--gold); font: 800 15px/30px var(--display); text-align: center; }
+  .g { display: grid; gap: 14px; grid-template-columns: repeat(var(--c, 3), 1fr); }
+  @media (max-width: 760px) { .g { grid-template-columns: 1fr; } }
+  .g .field { margin: 0; }
+  .g .field > label { font-size: 15px; }
+  .hint { font-size: 13px; line-height: 1.45; margin: 4px 0 0; }
+  .stage { border-left: 6px solid var(--gold); }
+  .stage-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .stage-head h2 { margin: 0; font-size: 22px; }
+  .stage-head .q { margin: 2px 0 0; color: var(--text); }
+  .stage-num { font: 800 13px/1 var(--display); letter-spacing: .08em; color: var(--gold-text); text-transform: uppercase; margin-bottom: 6px; }
+  .toolchip { font-size: 13px; background: var(--bg); border-radius: 99px; padding: 4px 12px; white-space: nowrap; }
+  .toolchip a { font-weight: 700; }
+  .kpi { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: grid; grid-template-columns: 1.5fr .9fr .9fr .9fr; gap: 14px; align-items: end; }
+  @media (max-width: 760px) { .kpi { grid-template-columns: 1fr 1fr; } .kpi .k-name { grid-column: 1 / -1; } }
+  .k-name b { font-family: var(--display); color: var(--ink); font-size: 16px; display: block; }
+  .k-name small { color: var(--text-soft); font-size: 13px; display: block; line-height: 1.4; }
+  .k-val { font: 800 26px/1.1 var(--display); color: var(--ink); }
+  .k-val small { font-size: 14px; font-weight: 700; color: var(--text-soft); margin-left: 3px; }
+  .k-val.empty { color: var(--control); font-size: 16px; font-weight: 700; }
+  .k-lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-soft); font-weight: 700; margin-bottom: 4px; }
+  .kpi input { padding: 8px 10px; font-size: 15px; }
+  .kpi-foot { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+  .st { display: inline-block; white-space: nowrap; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+  .st.ok { background: var(--ok-bg); color: var(--ok); }
+  .st.ko { background: var(--warn-bg); color: var(--warn); }
+  .st.na { background: var(--bg); color: var(--text-soft); }
+  .trend.good { color: var(--ok); font-weight: 700; }
+  .trend.bad { color: var(--warn); font-weight: 700; }
+  .warnline { color: var(--warn); font-weight: 700; font-size: 14px; }
+  details.calc { margin-top: 12px; }
+  details.calc summary { cursor: pointer; font-weight: 700; color: var(--ink); font-size: 15px; }
+  .daterow { display: grid; grid-template-columns: 1.4fr 1fr 1fr 70px 32px; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; }
+  .daterow input { padding: 7px 8px; font-size: 14px; }
+  .del { background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--text-soft); }
+  /* Le tunnel */
+  .funnel { display: grid; gap: 6px; margin: 6px 0 4px; }
+  .band { margin: 0 auto; border-radius: 6px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--on-ink); background: var(--ink); font-size: 15px; }
+  .band b { font-family: var(--display); color: var(--on-ink); }
+  .band .v { font-weight: 700; color: var(--gold); text-align: right; }
+  .band.ko { background: #8A5A12; }
+  .band.ko .v { color: #FFE7BF; }
+  .band.ok { background: var(--ok); }
+  .band.ok .v { color: #D8F0E2; }
+  .band.na { background: #B9B5BD; }
+  .band.na .v { color: #F4F5F7; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-soft); margin-top: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  table.sum { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.sum th { text-align: left; font: 700 12px var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--gold-text); border-bottom: 2px solid var(--gold); padding: 6px; }
+  table.sum td { border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+  table.sum td.n { text-align: right; white-space: nowrap; font-weight: 700; color: var(--ink); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .sticky { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; }
+  @media print {
+    .no-print, .stage, .sticky { display: none !important; }
+    .print-head { display: block !important; margin-bottom: 10px; }
+    .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.sum { font-size: 10pt; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar"><a id="back" href="/dme" style="text-decoration:none;font-weight:700">← Mes activités</a><span class="chip gold">Outil</span></div>
+    <div class="overline">Marque employeur · Module 5 · La mesure</div>
+    <h1>Le tunnel de la marque employeur</h1>
+    <p style="margin:4px 0 0">Six étages, un indicateur clé par étage. Saisissez vos chiffres bruts : l'outil calcule vos indicateurs, les compare à vos cibles et montre où votre tunnel perd des candidats.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="print-head"><h1 id="ph-title">Le tunnel de la marque employeur</h1><p id="ph-sub" class="muted"></p></div>
+
+  <div class="card no-print">
+    <h2>Mode d'emploi</h2>
+    <ol class="steps">
+      <li><strong>Posez le cadre</strong> : un périmètre (un poste, un métier, un site) et une période. Tous les chiffres doivent porter sur les mêmes.</li>
+      <li><strong>Saisissez les chiffres que vous avez.</strong> Une case vide n'est pas une faute : elle vous dit quelle donnée aller chercher, et dans quel outil.</li>
+      <li><strong>Fixez une cible</strong> pour chaque indicateur, et la valeur de la période précédente si vous la connaissez.</li>
+      <li><strong>Lisez le tunnel</strong> en bas de page, puis exportez-le en Excel (avec les formules, pour le refaire chaque trimestre) ou en PDF.</li>
+    </ol>
+    <p class="hint" style="margin-top:12px">Vos chiffres restent sur cet appareil : rien n'est envoyé. Pour découvrir l'outil, chargez l'exemple Valmont (chiffres fictifs).</p>
+  </div>
+
+  <div class="card no-print">
+    <h2>Le cadre</h2>
+    <div class="g" style="--c:4">
+      <div class="field"><label for="c-org">Entreprise</label><input type="text" id="c-org" data-c="org" placeholder="Ex. Valmont"></div>
+      <div class="field"><label for="c-per">Périmètre suivi</label><input type="text" id="c-per" data-c="perimetre" placeholder="Ex. techniciens de maintenance"></div>
+      <div class="field"><label for="c-pd">Période</label><input type="text" id="c-pd" data-c="periode" placeholder="Ex. année 2026"></div>
+      <div class="field"><label for="c-mois">Durée en mois</label><input type="text" inputmode="decimal" id="c-mois" data-v="mois" placeholder="Ex. 12"><p class="hint">Sert à ramener les volumes au mois.</p></div>
+    </div>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn ghost small" id="demo" type="button">Charger l'exemple Valmont</button>
+      <button class="btn ghost small" id="reset" type="button">Tout effacer</button>
+    </div>
+  </div>
+
+  <div id="stages"></div>
+
+  <div class="no-print" style="margin:0 0 18px"><div class="actions">
+    <button class="btn" id="xlsx" type="button">Télécharger le tableau Excel</button>
+    <button class="btn ink" id="pdf" type="button">Imprimer ou enregistrer en PDF</button>
+    <span class="muted" id="msg"></span>
+  </div></div>
+
+  <div class="card">
+    <h2>Votre tunnel</h2>
+    <p class="muted no-print">Chaque étage prend la couleur de son indicateur le plus en retard sur sa cible.</p>
+    <div class="funnel" id="funnel"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Cibles atteintes</span><span><i style="background:#8A5A12"></i>Au moins un indicateur sous la cible</span><span><i style="background:var(--ink)"></i>Calculé, sans cible</span><span><i style="background:#B9B5BD"></i>Données à collecter</span></div>
+    <div id="lecture" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Synthèse</h2>
+    <div class="scroll-x"><table class="sum" id="sum"></table></div>
+  </div>
+
+  <div class="card gold">
+    <div class="overline">Vigilance</div>
+    <p style="margin:0"><b>Un logiciel de recrutement ne vaut que par la saisie des recruteurs. Les statistiques des réseaux mesurent une audience, pas un recrutement.</b> Un indicateur n'est utile que s'il fait changer une décision : si ce chiffre double ou baisse de moitié, que ferez-vous différemment ?</p>
+  </div>
+
+</div>
+</main>
+
+<script>
+(() => {
+  const F = (location.pathname.split("/").filter(Boolean)[0] || "dme").replace(/[^a-z0-9-]/gi, "");
+  const KEY = "aftunnel:" + F;
+  const back = document.getElementById("back");
+  let prof = null;
+  try { prof = JSON.parse(localStorage.getItem("af:" + F)); } catch (e) {}
+  back.href = F === "tunnel" ? "/" : "/" + F;
+  if (!prof) back.textContent = "← Activités de la formation";
+
+  // ---------- Données ----------
+  const num = (s) => {
+    if (s == null) return null;
+    const t = String(s).replace(/[\s  ]/g, "").replace(",", ".").replace(/%$/, "");
+    if (t === "" || isNaN(Number(t))) return null;
+    return Number(t);
+  };
+  const div = (a, b) => (a == null || b == null || b === 0 ? null : a / b);
+  const pct = (a, b) => { const d = div(a, b); return d == null ? null : d * 100; };
+
+  // Chaque indicateur : f = calcul dans l'outil, x = formule Excel (c = adresse des cellules), better = sens souhaité.
+  const STAGES = [
+    { id: "notoriete", name: "Notoriété", q: "Nous connaît-on comme employeur ?", tool: "Statistiques du site, audit IA", link: { href: "audit-ia", label: "ouvrir l'audit IA" },
+      inputs: [
+        { id: "visites", label: "Visiteurs du site carrière sur la période", hint: "Visiteurs uniques des pages carrière, dans votre outil de statistiques du site." },
+        { id: "ia_cite", label: "Réponses d'IA qui citent votre entreprise", hint: "Question test : « Quelles entreprises recommandes-tu pour un [poste] à [ville] ? »" },
+        { id: "ia_total", label: "Réponses d'IA analysées", hint: "Ex. 4 assistants × 3 formulations = 12 réponses." },
+      ],
+      kpis: [
+        { id: "k_visites", label: "Visiteurs du site carrière par mois", calc: "Visiteurs de la période ÷ nombre de mois", unit: "", better: "up",
+          f: (v) => div(v.visites, v.mois), x: (c) => `IFERROR(${c.visites}/${c.mois},"")` },
+        { id: "k_ia", label: "Présence dans les réponses des IA", calc: "Réponses qui vous citent ÷ réponses analysées", unit: "%", better: "up",
+          f: (v) => pct(v.ia_cite, v.ia_total), x: (c) => `IFERROR(${c.ia_cite}/${c.ia_total}*100,"")`, bad: (v) => v.ia_cite > v.ia_total && "Plus de réponses qui vous citent que de réponses analysées." },
+      ] },
+    { id: "attractivite", name: "Attractivité", q: "Donnons-nous envie ?", tool: "Plateformes d'avis, ATS",
+      inputs: [
+        { id: "note", label: "Note moyenne des avis (sur 5)", hint: "Moyenne des plateformes d'avis où vous êtes présent." },
+        { id: "avis", label: "Avis publiés sur la période", hint: "Seuls les avis récents pèsent : candidats et IA lisent d'abord les derniers." },
+        { id: "spont", label: "Candidatures spontanées reçues" },
+        { id: "cand_tot", label: "Candidatures reçues au total", hint: "Spontanées comprises." },
+      ],
+      kpis: [
+        { id: "k_note", label: "Note moyenne", calc: "Relevée sur les plateformes d'avis", unit: "/5", better: "up",
+          f: (v) => v.note, x: (c) => `IF(${c.note}="","",${c.note})`, bad: (v) => v.note > 5 && "Une note sur 5 ne peut pas dépasser 5." },
+        { id: "k_avis", label: "Avis récents", calc: "Nombre d'avis publiés sur la période", unit: "", better: "up",
+          f: (v) => v.avis, x: (c) => `IF(${c.avis}="","",${c.avis})` },
+        { id: "k_spont", label: "Part de candidatures spontanées", calc: "Candidatures spontanées ÷ candidatures reçues", unit: "%", better: "up",
+          f: (v) => pct(v.spont, v.cand_tot), x: (c) => `IFERROR(${c.spont}/${c.cand_tot}*100,"")`, bad: (v) => v.spont > v.cand_tot && "Plus de candidatures spontanées que de candidatures au total." },
+      ] },
+    { id: "conversion", name: "Conversion", q: "Les bons candidats postulent-ils ?", tool: "Site carrière, ATS",
+      inputs: [
+        { id: "vues", label: "Vues des offres", hint: "Toutes plateformes confondues, sur les offres du périmètre." },
+        { id: "cand_off", label: "Candidatures sur ces offres" },
+        { id: "pertinentes", label: "Candidatures pertinentes", hint: "Celles qui méritent un premier échange. Définissez le critère une fois pour toutes." },
+      ],
+      kpis: [
+        { id: "k_conv", label: "Taux de conversion des offres", calc: "Candidatures ÷ vues de l'offre", unit: "%", better: "up",
+          f: (v) => pct(v.cand_off, v.vues), x: (c) => `IFERROR(${c.cand_off}/${c.vues}*100,"")`, bad: (v) => v.cand_off > v.vues && "Plus de candidatures que de vues : vérifiez la source des vues." },
+        { id: "k_pert", label: "Part de candidatures pertinentes", calc: "Candidatures pertinentes ÷ candidatures", unit: "%", better: "up",
+          f: (v) => pct(v.pertinentes, v.cand_off), x: (c) => `IFERROR(${c.pertinentes}/${c.cand_off}*100,"")`, bad: (v) => v.pertinentes > v.cand_off && "Plus de candidatures pertinentes que de candidatures." },
+      ] },
+    { id: "selection", name: "Sélection", q: "Recrutons-nous vite et bien ?", tool: "ATS, comptabilité",
+      inputs: [
+        { id: "delai", label: "Délai moyen de pourvoi (jours)", hint: "Jours entre l'ouverture du poste et l'acceptation de l'offre. Pas de chiffre ? Calculez-le à partir de vos dates, ci-dessous." },
+        { id: "faites", label: "Offres d'embauche faites" },
+        { id: "acceptees", label: "Offres acceptées" },
+      ],
+      dates: true,
+      kpis: [
+        { id: "k_delai", label: "Délai de pourvoi", calc: "Jours entre l'ouverture du poste et l'acceptation, en moyenne", unit: "jours", better: "down",
+          f: (v) => v.delai, x: (c) => `IF(${c.delai}="","",${c.delai})` },
+        { id: "k_accept", label: "Taux d'acceptation des offres", calc: "Offres acceptées ÷ offres faites", unit: "%", better: "up",
+          f: (v) => pct(v.acceptees, v.faites), x: (c) => `IFERROR(${c.acceptees}/${c.faites}*100,"")`, bad: (v) => v.acceptees > v.faites && "Plus d'offres acceptées que d'offres faites." },
+      ] },
+    { id: "integration", name: "Intégration", q: "La promesse est-elle tenue à l'arrivée ?", tool: "SIRH, enquête",
+      inputs: [
+        { id: "embauches", label: "Embauches de la période", hint: "Pour un chiffre juste, prenez les embauches d'il y a 12 à 24 mois : chacun a eu le temps d'atteindre un an." },
+        { id: "departs", label: "Parmi elles, départs avant 12 mois", hint: "Démissions, ruptures et fins de période d'essai confondues." },
+        { id: "etonnement", label: "Rapports d'étonnement reçus", hint: "Recueillis auprès des nouveaux arrivants, autour de trois mois d'ancienneté." },
+      ],
+      text: { id: "etonnement_txt", label: "Ce qui ressort des rapports d'étonnement", placeholder: "Ex. accueil apprécié, mais le poste réel diffère de l'annonce sur les astreintes" },
+      kpis: [
+        { id: "k_departs", label: "Départs avant 12 mois", calc: "Départs avant 12 mois ÷ embauches de la période", unit: "%", better: "down",
+          f: (v) => pct(v.departs, v.embauches), x: (c) => `IFERROR(${c.departs}/${c.embauches}*100,"")`, bad: (v) => v.departs > v.embauches && "Plus de départs que d'embauches." },
+        { id: "k_eton", label: "Taux de retour des rapports d'étonnement", calc: "Rapports reçus ÷ embauches de la période", unit: "%", better: "up",
+          f: (v) => pct(v.etonnement, v.embauches), x: (c) => `IFERROR(${c.etonnement}/${c.embauches}*100,"")`, bad: (v) => v.etonnement > v.embauches && "Plus de rapports que d'arrivants." },
+      ] },
+    { id: "fidelisation", name: "Fidélisation", q: "Restent-ils, et en parlent-ils bien ?", tool: "SIRH, enquête",
+      inputs: [
+        { id: "eff_debut", label: "Salariés présents en début de période" },
+        { id: "presents", label: "Parmi eux, encore présents en fin de période" },
+        { id: "promo", label: "eNPS · réponses de 9 ou 10", hint: "Question : « Recommanderiez-vous notre entreprise comme employeur à un proche ? », de 0 à 10." },
+        { id: "passifs", label: "eNPS · réponses de 7 ou 8" },
+        { id: "detrac", label: "eNPS · réponses de 0 à 6" },
+        { id: "coopt", label: "Embauches issues de la cooptation", hint: "Rapportées aux embauches saisies à l'étage Intégration." },
+      ],
+      kpis: [
+        { id: "k_retention", label: "Taux de rétention", calc: "Salariés présents en fin d'année parmi ceux du début ÷ effectif du début", unit: "%", better: "up",
+          f: (v) => pct(v.presents, v.eff_debut), x: (c) => `IFERROR(${c.presents}/${c.eff_debut}*100,"")`, bad: (v) => v.presents > v.eff_debut && "Plus de présents en fin de période que d'effectif de départ : ne comptez pas les nouveaux arrivants." },
+        { id: "k_enps", label: "eNPS", calc: "% de 9 et 10 moins % de 0 à 6 (de −100 à +100)", unit: "pts", better: "up",
+          f: (v) => { const t = (v.promo ?? 0) + (v.passifs ?? 0) + (v.detrac ?? 0); return v.promo == null || v.detrac == null || !t ? null : ((v.promo - v.detrac) / t) * 100; },
+          x: (c) => `IFERROR(IF(OR(${c.promo}="",${c.detrac}=""),"",(${c.promo}-${c.detrac})/(${c.promo}+N(${c.passifs})+${c.detrac})*100),"")` },
+        { id: "k_coopt", label: "Part des embauches par cooptation", calc: "Embauches par cooptation ÷ embauches de la période", unit: "%", better: "up",
+          f: (v) => pct(v.coopt, v.embauches), x: (c) => `IFERROR(${c.coopt}/${c.embauches}*100,"")`, bad: (v) => v.coopt > v.embauches && "Plus d'embauches par cooptation que d'embauches." },
+      ] },
+  ];
+  const KPIS = STAGES.flatMap((s) => s.kpis.map((k) => ({ ...k, stage: s })));
+
+  // ---------- État ----------
+  let st = { c: {}, v: {}, k: {}, t: {}, dates: [] };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  if (!st.c.org && prof && prof.org) st.c.org = prof.org;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const vals = () => { const o = {}; for (const k in st.v) o[k] = num(st.v[k]); return o; };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dec = (u) => (u === "%" || u === "/5" ? 1 : 0);
+  const fmt = (x, u) => (x == null ? "" : x.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: dec(u) }));
+  const unitTxt = (u) => (u === "%" ? " %" : u === "/5" ? " /5" : u === "pts" ? " pts" : u === "jours" ? " jours" : "");
+
+  function statusOf(k, v) {
+    const x = k.f(v);
+    if (x == null || !isFinite(x)) return { x: null, s: "na", txt: "À collecter" };
+    const cible = num(st.k[k.id]?.cible);
+    if (cible == null) return { x, s: "nc", txt: "Pas de cible" };
+    const ok = k.better === "up" ? x >= cible : x <= cible;
+    return { x, s: ok ? "ok" : "ko", txt: ok ? "Cible atteinte" : "Sous la cible" };
+  }
+  function trendOf(k, x) {
+    const prev = num(st.k[k.id]?.prev);
+    if (prev == null || x == null) return "";
+    const d = x - prev;
+    if (Math.abs(d) < 1e-9) return `<span class="trend">= stable depuis la période précédente</span>`;
+    const good = (d > 0) === (k.better === "up");
+    const dTxt = (d > 0 ? "+" : "−") + fmt(Math.abs(d), k.unit) + (k.unit === "%" ? " pt" : unitTxt(k.unit));
+    return `<span class="trend ${good ? "good" : "bad"}">${d > 0 ? "↗" : "↘"} ${dTxt} depuis la période précédente</span>`;
+  }
+
+  // ---------- Rendu des étages (une fois) ----------
+  const box = document.getElementById("stages");
+  STAGES.forEach((s, i) => {
+    const card = document.createElement("div");
+    card.className = "card stage";
+    card.innerHTML = `
+      <div class="stage-head"><div><div class="stage-num">Étage ${i + 1} sur 6</div><h2>${s.name}</h2><p class="q">${s.q}</p></div>
+        <span class="toolchip">Outil : ${esc(s.tool)}${s.link ? ` · <a href="/${F === "tunnel" ? "dme" : F}/${s.link.href}" target="_blank" rel="noopener">${s.link.label}</a>` : ""}</span></div>
+      <div class="g" style="--c:${Math.min(s.inputs.length, 3)}">${s.inputs.map((inp) => `
+        <div class="field"><label for="v-${inp.id}">${inp.label}</label><input type="text" inputmode="decimal" id="v-${inp.id}" data-v="${inp.id}" autocomplete="off">${inp.hint ? `<p class="hint">${inp.hint}</p>` : ""}</div>`).join("")}
+      </div>
+      ${s.text ? `<div class="field" style="margin:14px 0 0"><label for="t-${s.text.id}">${s.text.label}</label><input type="text" id="t-${s.text.id}" data-t="${s.text.id}" placeholder="${esc(s.text.placeholder)}"></div>` : ""}
+      ${s.dates ? `<details class="calc no-print"><summary>Calculer le délai à partir de vos dates</summary>
+        <p class="hint">Une ligne par poste pourvu : date d'ouverture, puis date d'acceptation de l'offre par le candidat.</p>
+        <div id="dates"></div>
+        <div class="actions" style="margin-top:10px"><button class="btn ghost small" type="button" id="date-add">+ Ajouter un poste</button><button class="btn small" type="button" id="date-use">Reporter la moyenne dans le délai</button><span class="muted" id="date-avg"></span></div></details>` : ""}
+      ${s.kpis.map((k) => `
+        <div class="kpi" id="kpi-${k.id}">
+          <div class="k-name"><div class="k-lab">Indicateur</div><b>${k.label}</b><small>${k.calc}</small></div>
+          <div><div class="k-lab">Valeur</div><div class="k-val" data-out="${k.id}"></div></div>
+          <div><label class="k-lab" for="p-${k.id}">Période préc.</label><input type="text" inputmode="decimal" id="p-${k.id}" data-k="${k.id}" data-f="prev" placeholder="${k.unit === "%" ? "en %" : k.unit === "jours" ? "en jours" : ""}"></div>
+          <div><label class="k-lab" for="g-${k.id}">Cible ${k.better === "up" ? "(au moins)" : "(au plus)"}</label><input type="text" inputmode="decimal" id="g-${k.id}" data-k="${k.id}" data-f="cible" placeholder="${k.unit === "%" ? "en %" : k.unit === "jours" ? "en jours" : ""}"></div>
+          <div class="kpi-foot" data-foot="${k.id}"></div>
+        </div>`).join("")}`;
+    box.append(card);
+  });
+
+  // Calculateur de dates
+  const datesBox = document.getElementById("dates");
+  const days = (a, b) => { if (!a || !b) return null; const d = (new Date(b) - new Date(a)) / 86400000; return isFinite(d) ? Math.round(d) : null; };
+  function dateAvg() {
+    const D = (st.dates || []).map((r) => days(r.o, r.a)).filter((d) => d != null && d >= 0);
+    return D.length ? { avg: Math.round(D.reduce((x, y) => x + y, 0) / D.length), n: D.length } : null;
+  }
+  function paintDates() {
+    if (!st.dates.length) st.dates.push({});
+    datesBox.innerHTML = st.dates.map((r, i) => `<div class="daterow"><input type="text" placeholder="Poste" data-dr="${i}" data-df="p" value="${esc(r.p)}"><input type="date" data-dr="${i}" data-df="o" value="${esc(r.o)}" aria-label="Date d'ouverture"><input type="date" data-dr="${i}" data-df="a" value="${esc(r.a)}" aria-label="Date d'acceptation"><span>${(() => { const d = days(r.o, r.a); return d == null ? "" : d < 0 ? "⚠ dates" : d + " j"; })()}</span><button class="del" type="button" data-ddel="${i}" title="Supprimer">×</button></div>`).join("");
+    const a = dateAvg();
+    document.getElementById("date-avg").textContent = a ? `Moyenne : ${a.avg} jours sur ${a.n} poste${a.n > 1 ? "s" : ""}` : "";
+  }
+  datesBox.addEventListener("change", (e) => { const t = e.target; if (t.dataset.dr == null) return; st.dates[+t.dataset.dr][t.dataset.df] = t.value; save(); paintDates(); });
+  datesBox.addEventListener("click", (e) => { const i = e.target.dataset.ddel; if (i == null) return; st.dates.splice(+i, 1); save(); paintDates(); });
+  document.getElementById("date-add").addEventListener("click", () => { st.dates.push({}); save(); paintDates(); });
+  document.getElementById("date-use").addEventListener("click", () => {
+    const a = dateAvg(); if (!a) { document.getElementById("date-avg").textContent = "Saisissez au moins un poste avec ses deux dates."; return; }
+    st.v.delai = String(a.avg); document.getElementById("v-delai").value = st.v.delai; save(); paint();
+  });
+
+  // ---------- Remplissage et écoute ----------
+  function fillInputs() {
+    document.querySelectorAll("[data-c]").forEach((el) => { el.value = st.c[el.dataset.c] || ""; });
+    document.querySelectorAll("[data-v]").forEach((el) => { el.value = st.v[el.dataset.v] || ""; });
+    document.querySelectorAll("[data-t]").forEach((el) => { el.value = st.t[el.dataset.t] || ""; });
+    document.querySelectorAll("[data-k]").forEach((el) => { el.value = st.k[el.dataset.k]?.[el.dataset.f] || ""; });
+    paintDates();
+  }
+  document.addEventListener("input", (e) => {
+    const t = e.target, d = t.dataset;
+    if (d.c) st.c[d.c] = t.value;
+    else if (d.v) st.v[d.v] = t.value;
+    else if (d.t) st.t[d.t] = t.value;
+    else if (d.k) { st.k[d.k] = st.k[d.k] || {}; st.k[d.k][d.f] = t.value; }
+    else return;
+    save(); paint();
+  });
+
+  // ---------- Calcul et affichage ----------
+  function stageStatus(s, v) {
+    const S = s.kpis.map((k) => statusOf(k, v).s);
+    if (S.includes("ko")) return "ko";
+    if (S.every((x) => x === "na")) return "na";
+    return S.includes("ok") && S.every((x) => x === "ok" || x === "na") ? "ok" : "nc";
+  }
+  function paint() {
+    const v = vals();
+    for (const k of KPIS) {
+      const r = statusOf(k, v);
+      const out = document.querySelector(`[data-out="${k.id}"]`);
+      out.className = "k-val" + (r.x == null ? " empty" : "");
+      out.innerHTML = r.x == null ? "à collecter" : `${fmt(r.x, k.unit)}<small>${unitTxt(k.unit).trim()}</small>`;
+      const warn = k.bad && k.bad(v);
+      document.querySelector(`[data-foot="${k.id}"]`).innerHTML =
+        `<span class="st ${r.s === "ok" ? "ok" : r.s === "ko" ? "ko" : "na"}">${r.txt}</span>${trendOf(k, r.x)}${warn ? `<span class="warnline">⚠ ${warn}</span>` : ""}`;
+    }
+    // Tunnel
+    const widths = [100, 92, 84, 76, 68, 60];
+    document.getElementById("funnel").innerHTML = STAGES.map((s, i) => {
+      const ss = stageStatus(s, v);
+      const k = s.kpis[0], r = statusOf(k, v);
+      const main = r.x == null ? "à collecter" : `${k.label} : ${fmt(r.x, k.unit)}${unitTxt(k.unit)}`;
+      return `<div class="band ${ss === "nc" ? "" : ss}" style="width:${widths[i]}%"><b>${i + 1}. ${s.name}</b><span class="v">${esc(main)}</span></div>`;
+    }).join("");
+    // Lecture
+    const ko = STAGES.filter((s) => stageStatus(s, v) === "ko");
+    const na = STAGES.filter((s) => stageStatus(s, v) === "na");
+    const withTarget = KPIS.filter((k) => ["ok", "ko"].includes(statusOf(k, v).s)).length;
+    let html = "";
+    if (ko.length) {
+      const deep = ko[ko.length - 1];
+      html += `<p><b>Étages sous la cible :</b> ${ko.map((s) => s.name).join(", ")}.</p>`;
+      html += `<p><b>Par où commencer : ${deep.name}.</b> Réparez d'abord l'étage le plus bas qui fuit. Attirer davantage de candidats vers un tunnel qui les perd plus loin revient à remplir un seau percé : chaque candidat de plus coûte${["integration", "fidelisation"].includes(deep.id) ? ", et ceux qui partent déçus nourrissent les avis négatifs de l'étage Attractivité" : ""}.</p>`;
+    } else if (withTarget) {
+      html += `<p><b>Toutes les cibles fixées sont atteintes.</b> Vérifiez qu'elles sont assez ambitieuses, et que chaque indicateur a son miroir : un délai de pourvoi qui baisse ne vaut que si les départs avant 12 mois ne montent pas.</p>`;
+    } else {
+      html += `<p class="muted">Fixez des cibles pour savoir où votre tunnel fuit.</p>`;
+    }
+    if (na.length) html += `<p class="muted" style="margin:0">Données à collecter : ${na.map((s) => `${s.name} (${s.tool})`).join(" · ")}. Le premier résultat utile est souvent de découvrir ce que l'on ne mesure pas.</p>`;
+    document.getElementById("lecture").innerHTML = html;
+    // Synthèse
+    document.getElementById("sum").innerHTML = `<tr><th>Étage</th><th>Indicateur</th><th>Calcul</th><th>Valeur</th><th>Préc.</th><th>Cible</th><th>Statut</th></tr>` +
+      KPIS.map((k) => { const r = statusOf(k, v), p = num(st.k[k.id]?.prev), c = num(st.k[k.id]?.cible);
+        return `<tr><td><b>${k.stage.name}</b></td><td>${k.label}</td><td class="muted">${k.calc}</td><td class="n">${r.x == null ? "·" : fmt(r.x, k.unit) + unitTxt(k.unit)}</td><td class="n">${p == null ? "·" : fmt(p, k.unit) + unitTxt(k.unit)}</td><td class="n">${c == null ? "·" : (k.better === "up" ? "≥ " : "≤ ") + fmt(c, k.unit) + unitTxt(k.unit)}</td><td><span class="st ${r.s === "ok" ? "ok" : r.s === "ko" ? "ko" : "na"}">${r.txt}</span></td></tr>`; }).join("") +
+      (st.t.etonnement_txt ? `<tr><td><b>Intégration</b></td><td colspan="6">Rapports d'étonnement : ${esc(st.t.etonnement_txt)}</td></tr>` : "");
+    const sub = [st.c.org, st.c.perimetre, st.c.periode].filter(Boolean).join(" · ");
+    document.getElementById("ph-sub").textContent = sub;
+  }
+
+  // ---------- Exemple et remise à zéro ----------
+  const DEMO = {
+    c: { org: "Valmont", perimetre: "Techniciens et ingénieurs, tous sites", periode: "Année 2026 (chiffres fictifs)" },
+    v: { mois: "12", visites: "14400", ia_cite: "2", ia_total: "12", note: "3,1", avis: "38", spont: "120", cand_tot: "1450", vues: "52000", cand_off: "1330", pertinentes: "210",
+      delai: "75", faites: "48", acceptees: "36", embauches: "52", departs: "9", etonnement: "18", eff_debut: "820", presents: "738", promo: "130", passifs: "150", detrac: "120", coopt: "5" },
+    t: { etonnement_txt: "Accueil chaleureux sur site ; l'école interne est saluée ; les astreintes n'avaient pas été annoncées en entretien" },
+    k: { k_visites: { prev: "1050", cible: "1800" }, k_ia: { prev: "8", cible: "50" }, k_note: { prev: "3,2", cible: "3,8" }, k_avis: { prev: "25", cible: "60" }, k_spont: { prev: "9", cible: "15" },
+      k_conv: { prev: "2,4", cible: "2,5" }, k_pert: { prev: "14", cible: "15" }, k_delai: { prev: "82", cible: "45" }, k_accept: { prev: "70", cible: "85" },
+      k_departs: { prev: "15", cible: "8" }, k_eton: { prev: "", cible: "80" }, k_retention: { prev: "91", cible: "90" }, k_enps: { prev: "-5", cible: "0" }, k_coopt: { prev: "6", cible: "8" } },
+    dates: [],
+  };
+  document.getElementById("demo").addEventListener("click", () => {
+    const filledAny = Object.values(st.v).some((x) => String(x || "").trim());
+    if (filledAny && !confirm("Remplacer vos chiffres par l'exemple Valmont ?")) return;
+    st = JSON.parse(JSON.stringify(DEMO)); save(); fillInputs(); paint();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    if (!confirm("Effacer toutes les données de cet outil sur cet appareil ?")) return;
+    st = { c: {}, v: {}, k: {}, t: {}, dates: [] }; save(); fillInputs(); paint();
+  });
+
+  // ---------- Exports ----------
+  const msg = (t) => { const m = document.getElementById("msg"); m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ""; }, 6000); };
+  document.getElementById("pdf").addEventListener("click", () => window.print());
+
+  function loadScript(name, src) {
+    if (window[name]) return Promise.resolve(window[name]);
+    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(window[name]); s.onerror = ko; document.head.append(s); });
+  }
+  document.getElementById("xlsx").addEventListener("click", async () => {
+    msg("Préparation du fichier…");
+    try {
+      const ExcelJS = await loadScript("ExcelJS", "/vendor/exceljs.min.js");
+      const wb = new ExcelJS.Workbook(); wb.created = new Date();
+      const ws = wb.addWorksheet("Tunnel", { views: [{ state: "frozen", ySplit: 0 }] });
+      const INK = "FF2F2933", GOLD = "FFC7AB5A", SOFT = "FFFBF8EF";
+      ws.columns = [{ width: 16 }, { width: 44 }, { width: 50 }, { width: 14 }, { width: 10 }, { width: 14 }, { width: 14 }, { width: 12 }, { width: 18 }];
+      ws.getCell("A1").value = "Le tunnel de la marque employeur"; ws.getCell("A1").font = { bold: true, size: 16, color: { argb: INK } };
+      ws.getCell("A2").value = [st.c.org, st.c.perimetre, st.c.periode].filter(Boolean).join(" · ") || "Entreprise · périmètre · période";
+      ws.getCell("A2").font = { color: { argb: "FF6D6E70" } };
+      ws.getCell("A3").value = "Saisissez vos chiffres dans les cellules jaunes : les indicateurs et les statuts se recalculent.";
+      ws.getCell("A3").font = { italic: true, color: { argb: "FF7E6C38" } };
+      const head = (row, cols) => { const r = ws.getRow(row); cols.forEach((c, i) => { const cell = r.getCell(i + 1); cell.value = c; cell.font = { bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: INK } }; cell.alignment = { vertical: "middle", wrapText: true }; }); r.height = 28; };
+      const inputFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF4CC" } };
+      // Données
+      let row = 5; head(row, ["Étage", "Donnée", "Précision", "Valeur"]); row++;
+      const addr = {};
+      const put = (etage, id, label, hint) => {
+        const r = ws.getRow(row); r.getCell(1).value = etage; r.getCell(2).value = label; r.getCell(3).value = hint || "";
+        const c = r.getCell(4); const x = num(st.v[id]); c.value = x == null ? null : x; c.fill = inputFill;
+        r.getCell(3).alignment = { wrapText: true, vertical: "top" }; r.getCell(2).alignment = { wrapText: true, vertical: "top" };
+        addr[id] = "D" + row; row++;
+      };
+      put("Cadre", "mois", "Durée de la période en mois", "Sert à ramener les volumes au mois");
+      STAGES.forEach((s) => s.inputs.forEach((inp) => put(s.name, inp.id, inp.label, (inp.hint || "").replace(/<[^>]+>/g, ""))));
+      // Indicateurs
+      row += 2; const k0 = row; head(row, ["Étage", "Indicateur", "Calcul", "Valeur", "Unité", "Période préc.", "Cible", "Sens", "Statut"]); row++;
+      for (const k of KPIS) {
+        const r = ws.getRow(row);
+        r.getCell(1).value = k.stage.name; r.getCell(2).value = k.label; r.getCell(3).value = k.calc;
+        const res = k.f(vals());
+        r.getCell(4).value = { formula: k.x(addr), result: res == null ? "" : res }; r.getCell(4).numFmt = dec(k.unit) ? "0.0" : "0"; r.getCell(4).font = { bold: true };
+        r.getCell(5).value = unitTxt(k.unit).trim();
+        const p = num(st.k[k.id]?.prev), c = num(st.k[k.id]?.cible);
+        r.getCell(6).value = p; r.getCell(7).value = c; r.getCell(6).fill = inputFill; r.getCell(7).fill = inputFill;
+        r.getCell(8).value = k.better === "up" ? "Plus haut = mieux" : "Plus bas = mieux";
+        const D = "D" + row, G = "G" + row;
+        r.getCell(9).value = { formula: `IF(OR(${D}="",${G}=""),"",IF(${D}${k.better === "up" ? ">=" : "<="}${G},"Cible atteinte","Sous la cible"))` };
+        [2, 3].forEach((i) => { r.getCell(i).alignment = { wrapText: true, vertical: "top" }; });
+        row++;
+      }
+      ws.addConditionalFormatting({ ref: `I${k0 + 1}:I${row - 1}`, rules: [
+        { type: "containsText", operator: "containsText", text: "Sous", style: { font: { color: { argb: "FF8A5A12" }, bold: true }, fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFBF1E2" } } } },
+        { type: "containsText", operator: "containsText", text: "atteinte", style: { font: { color: { argb: "FF2F6B4F" }, bold: true }, fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFEAF4EE" } } } },
+      ] });
+      if (st.t.etonnement_txt) { row++; ws.getCell("A" + row).value = "Rapports d'étonnement"; ws.getCell("A" + row).font = { bold: true }; ws.getCell("B" + row).value = st.t.etonnement_txt; ws.mergeCells(`B${row}:I${row}`); }
+      row += 2; ws.getCell("A" + row).value = "Vigilance : un logiciel de recrutement ne vaut que par la saisie des recruteurs. Les statistiques des réseaux mesurent une audience, pas un recrutement.";
+      ws.getCell("A" + row).font = { italic: true, color: { argb: "FF7E6C38" } }; ws.getCell("A" + row).fill = { type: "pattern", pattern: "solid", fgColor: { argb: SOFT } }; ws.mergeCells(`A${row}:I${row}`);
+      ws.getRow(5).getCell(1).border = { bottom: { style: "thin", color: { argb: GOLD } } };
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const slug = (st.c.org || "marque-employeur").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      a.download = `tunnel-${slug}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      msg("Fichier téléchargé.");
+    } catch (e) { console.error(e); msg("Le fichier n'a pas pu être généré. Réessayez."); }
+  });
+
+  fillInputs(); paint();
+})();
+</script>
+</body>
+</html>

@@ -32,6 +32,7 @@ function resolve(urlPath) {
   if (seg[1] === "mon-plan") return path.join(pub, "plan.html");
   if (seg[1] === "ma-marque") return path.join(pub, "marque.html");
   if (seg[1] === "audit-ia") return path.join(pub, "audit-ia.html");
+  if (seg[1] === "tunnel") return path.join(pub, "tunnel.html");
   if (seg.length >= 1 && seg.length <= 2) return path.join(pub, "app.html");
   return null;
 }
